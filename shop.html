@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shop · CREEVE</title>
+  <meta name="claude:search" content="Template di negozio online per le sneaker CREEVE: home, shop, scheda prodotto e pagina del marchio. Si sceglie uno degli otto colori della stessa scarpa, la taglia, e si aggiunge al carrello laterale. Stile chiaro con tessere pastello e foto prodotto su fondo grigio; e-commerce di scarpe in stile Shopify.">
+  <meta name="description" content="Tutte le colorazioni della CREEVE 01: chiari, scuri e denim.">
+  <meta name="theme-color" content="#F4F4F1">
+  <link rel="preload" href="assets/fonts/archivo-var-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body data-page="shop">
+  <div id="chrome-top"></div>
+  <main id="main" class="wrap">
+    <!-- Horizon: main-collection (banner: titolo + filtri a pillole per collezione) -->
+    <section class="page-head" aria-labelledby="shop-title">
+      <h1 class="h-display" id="shop-title" data-shop-title data-split>Tutti i colori</h1>
+      <nav class="pills" aria-label="Filtra per tono">
+        <a class="pill" data-pill="" href="shop.html">Tutti</a>
+        <a class="pill" data-pill="chiari" href="shop.html#chiari" style="--box:var(--box-cielo)"><i aria-hidden="true"></i>Chiari</a>
+        <a class="pill" data-pill="scuri" href="shop.html#scuri" style="--box:var(--box-cipria)"><i aria-hidden="true"></i>Scuri</a>
+        <a class="pill" data-pill="denim" href="shop.html#denim" style="--box:var(--box-lavanda)"><i aria-hidden="true"></i>Denim</a>
+      </nav>
+    </section>
+    <!-- Horizon: main-collection (griglia prodotti, 2 colonne mobile / 4 desktop) -->
+    <section aria-label="Prodotti" style="padding-bottom:40px">
+      <div class="shop-bar"><span data-count>8 colorazioni</span><span>Taglie 36-45</span></div>
+      <div class="grid" data-grid="shop" data-reveal-group></div>
+    </section>
+  </main>
+  <div id="chrome-bottom"></div>
+
+  <script src="assets/data.js"></script>
+  <script src="assets/app.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" defer></script>
+  <script src="assets/motion.js" defer></script>
+</body>
+</html>
