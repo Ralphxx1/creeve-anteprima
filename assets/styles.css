@@ -32,6 +32,11 @@
   --cr-blue-tint: #E8EFFC;
   --cr-on-blue: #F4F7FD;
   --cr-silver: #E3E8F1;
+  /* parete della home: doghe di noce (scuro, caldo) */
+  /* parete della home: doghe orizzontali di rovere chiaro, come le ante di una cucina */
+  --wall-wood: #CFAE86;
+  --wall-ink: #2B1A0C; /* testo sulla parete chiara: 8:1 */
+  --wall-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1040' height='520'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0026 0.085' numOctaves='4' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0.22 0 0 0 0.70 0.19 0 0 0 0.58 0.16 0 0 0 0.43 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
   /* superficie */
   --cr-page: #FAFAFA;
   --cr-card: #E8E7E5; /* stesso grigio del fondo delle foto */
@@ -163,14 +168,14 @@ main.page { padding-top: var(--head-space); }
 
 /* ---------- hero: la parete con gli scaffali ---------- */
 .hero {
-  position: relative; color: var(--cr-on-blue); overflow: hidden;
-  background: radial-gradient(130% 55% at 50% 0%, #3E7EEC 0%, rgba(62, 126, 236, 0) 70%), var(--cr-blue);
+  position: relative; isolation: isolate; color: var(--wall-ink); overflow: hidden;
+  background: var(--wall-wood);
   padding: calc(var(--head-space) + 4px) 0 28px;
   min-height: 100svh;
   display: grid; align-content: start; gap: 18px;
 }
 .hero__head { display: grid; gap: 10px; justify-items: center; text-align: center; }
-.hero .wordmark { font-size: clamp(3.6rem, 19vw, 8rem); color: var(--cr-silver); text-shadow: 0 1px 0 rgba(255, 255, 255, 0.25), 0 -1px 0 rgba(13, 45, 110, 0.35); padding-left: 0.06em; }
+.hero .wordmark { font-size: clamp(3.6rem, 19vw, 8rem); color: var(--wall-ink); padding-left: 0.06em; }
 .hero__sub { margin: 0; font-size: 0.9375rem; max-width: 34ch; }
 .hero__body { position: relative; }
 
@@ -178,22 +183,46 @@ main.page { padding-top: var(--head-space); }
    Due scarpe per fila su telefono, quattro da 768px; ogni fila ha la sua asse. */
 .wall { position: relative; }
 .shelves {
-  --cols: 2; --gap: 14px; --shelf-h: 15px;
+  --cols: 2; --gap: 14px; --shelf-h: 17px; --slat: 46px;
   display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 46px var(--gap);
   width: 100%; max-width: 1040px; margin: 0 auto; padding: 10px var(--pad) 0; list-style: none;
   position: relative; transform-origin: 0 0;
 }
+/* la parete di legno sta DENTRO la parete che si ingrandisce: quando la camera
+   si avvicina, anche le doghe e la venatura si avvicinano (come nel video) */
+.shelves::before {
+  content: ""; position: absolute; z-index: -1; pointer-events: none;
+  inset: -60vh -50vw -40vh; /* copre tutta la hero, anche a camera che si allontana */
+  background:
+    /* fughe orizzontali tra le doghe: ombra sotto, filo di luce sopra */
+    repeating-linear-gradient(180deg, rgba(0, 0, 0, 0) 0 calc(var(--slat) - 4px), rgba(110, 72, 34, 0.38) calc(var(--slat) - 4px) calc(var(--slat) - 2px), rgba(80, 50, 20, 0.3) calc(var(--slat) - 2px) calc(var(--slat) - 1px), rgba(255, 248, 236, 0.55) calc(var(--slat) - 1px) var(--slat)),
+    /* ogni doga un tono appena diverso */
+    repeating-linear-gradient(180deg, rgba(255, 246, 232, 0.12) 0 var(--slat), rgba(120, 80, 30, 0.07) var(--slat) calc(var(--slat) * 2), rgba(255, 232, 200, 0) calc(var(--slat) * 2) calc(var(--slat) * 3)),
+    var(--wall-grain) 0 0 / 1040px 520px,
+    var(--wall-wood);
+}
+/* vignettatura da obiettivo: ferma, non si ingrandisce con la camera */
+.hero::after {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background:
+    radial-gradient(130% 85% at 50% 45%, rgba(90, 56, 20, 0) 58%, rgba(90, 56, 20, 0.28) 100%),
+    linear-gradient(180deg, rgba(90, 56, 20, 0.12), rgba(90, 56, 20, 0) 22%, rgba(90, 56, 20, 0) 82%, rgba(90, 56, 20, 0.16));
+}
+.hero__head { position: relative; z-index: 2; text-shadow: 0 1px 0 rgba(255, 246, 232, 0.45); }
+.wall { z-index: 0; }
 .shelves > li { position: relative; }
 
 .spot { position: relative; display: grid; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; text-align: center; color: inherit; -webkit-tap-highlight-color: transparent; }
 .spot:focus-visible { outline: none; }
-.spot:focus-visible .spot__name { outline: 2px solid var(--cr-on-blue); outline-offset: 4px; border-radius: 4px; }
+.spot:focus-visible .spot__name { outline: 2px solid var(--wall-ink); outline-offset: 4px; border-radius: 4px;}
 
 /* luce calda dall'alto: un ovale morbido che si posa sul ripiano della scarpa che guardi */
 .spot__light {
-  position: absolute; left: -14%; right: -14%; height: 230%; z-index: 0; pointer-events: none;
+  position: absolute; left: -16%; right: -16%; height: 250%; z-index: 0; pointer-events: none;
   bottom: calc(var(--shelf-h) + 11px + 1.0625rem);
-  background: radial-gradient(50% 100% at 50% 100%, rgba(255, 238, 212, 0.46), rgba(255, 228, 192, 0.2) 48%, rgba(255, 228, 192, 0) 100%);
+  background:
+    radial-gradient(50% 100% at 50% 100%, rgba(255, 196, 128, 0.62), rgba(255, 170, 96, 0.26) 46%, rgba(255, 170, 96, 0) 100%),
+    radial-gradient(34% 22% at 50% 100%, rgba(255, 232, 196, 0.5), rgba(255, 232, 196, 0) 100%);
   opacity: 0; transition: opacity 0.9s cubic-bezier(0.4, 0, 0.2, 1);
 }
 .spot:hover .spot__light, .spot:focus-visible .spot__light, .spot.is-lit .spot__light, .spot.is-current .spot__light { opacity: 1; }
@@ -210,9 +239,10 @@ main.page { padding-top: var(--head-space); }
   --wood: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1600' height='60' preserveAspectRatio='none'%3E%3Cfilter id='w' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0018 0.26' numOctaves='4' seed='11'/%3E%3CfeColorMatrix values='0.62 0 0 0 0.33 0.44 0 0 0 0.19 0.26 0 0 0 0.09 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23w)'/%3E%3C/svg%3E");
   position: relative; z-index: 1; display: block; height: var(--shelf-h);
   width: calc(var(--cols) * (100% + var(--gap))); margin-left: calc(var(--gap) / -2);
-  background: linear-gradient(180deg, rgba(255, 240, 220, 0.1), rgba(40, 16, 0, 0) 40%, rgba(40, 16, 0, 0.28)), var(--wood);
+  background: linear-gradient(180deg, rgba(255, 246, 228, 0.42), rgba(255, 240, 214, 0.22) 45%, rgba(60, 28, 0, 0.22)), var(--wood);
+  border-bottom: 1px solid rgba(70, 34, 6, 0.55);
   background-size: 100% 100%;
-  box-shadow: 0 18px 20px -12px rgba(6, 24, 70, 0.66), 0 3px 4px -1px rgba(6, 24, 70, 0.4);
+  box-shadow: 0 26px 26px -14px rgba(40, 16, 0, 0.8), 0 8px 10px -4px rgba(40, 16, 0, 0.55), 0 2px 3px rgba(40, 16, 0, 0.45);
   border-radius: 1px;
   transform-origin: 0 50%; transform: scaleX(var(--shelf, 1));
 }
@@ -220,11 +250,11 @@ main.page { padding-top: var(--head-space); }
 /* il piano visto appena dall'alto, più chiaro, con il filo di luce sul bordo */
 .spot__shelf::before {
   content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 5px;
-  background: linear-gradient(180deg, rgba(255, 236, 210, 0.22), rgba(255, 236, 210, 0.42)), var(--wood);
+  background: linear-gradient(180deg, rgba(255, 244, 226, 0.5), rgba(255, 246, 230, 0.68)), var(--wood);
   background-size: 100% 100%; background-position: 0 30%;
-  border-bottom: 1px solid rgba(255, 228, 190, 0.6);
+  border-bottom: 1px solid rgba(255, 248, 232, 0.85);
 }
-.spot__name { position: relative; z-index: 1; margin-top: 11px; font-size: 0.6875rem; font-weight: 650; text-transform: uppercase; letter-spacing: 0.08em; transition: opacity 0.4s; }
+.spot__name { position: relative; z-index: 1; margin-top: 11px; font-size: 0.6875rem; font-weight: 650; text-transform: uppercase; letter-spacing: 0.08em; transition: opacity 0.4s; text-shadow: 0 1px 0 rgba(255, 246, 232, 0.5); }
 
 /* la "camera" si avvicina: la parete si ingrandisce sulla scarpa scelta */
 .hero.is-focus .shelves { pointer-events: none; }
@@ -237,8 +267,8 @@ main.page { padding-top: var(--head-space); }
   position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: calc(var(--z-header) + 1);
   display: grid; gap: 4px; justify-items: center; text-align: center;
   padding: 18px 16px 10px; border-radius: var(--r-lg);
-  background: rgba(20, 58, 140, 0.55); backdrop-filter: blur(16px) saturate(140%); -webkit-backdrop-filter: blur(16px) saturate(140%);
-  border: 1px solid rgba(255, 255, 255, 0.18); box-shadow: 0 18px 40px -18px rgba(4, 16, 48, 0.7);
+  background: rgba(24, 13, 6, 0.62); backdrop-filter: blur(16px) saturate(130%); -webkit-backdrop-filter: blur(16px) saturate(130%);
+  border: 1px solid rgba(255, 226, 190, 0.16); box-shadow: 0 18px 40px -18px rgba(8, 3, 0, 0.8);
   color: var(--cr-on-blue);
 }
 .focus[hidden] { display: none; }
@@ -523,11 +553,11 @@ details.acc .acc__body p { margin: 0 0 8px; }
   .blue-band { padding: 48px 40px; }
   .drawer--sheet { left: auto; right: 0; top: 0; max-height: none; width: min(420px, 100%); border-radius: 0; transform: translateX(102%); }
   .sticky-buy { display: none; }
-  .shelves { --cols: 4; --gap: 32px; row-gap: clamp(64px, 9svh, 110px); max-width: 1180px; }
+  .shelves { --slat: 60px; --cols: 4; --gap: 32px; row-gap: clamp(64px, 9svh, 110px); max-width: 1180px; }
   .hero { align-content: center; padding-bottom: 56px; }
   .shelves > li:not(:nth-child(2n+1)) .spot__shelf { visibility: visible; }
   .shelves > li:not(:nth-child(4n+1)) .spot__shelf { visibility: hidden; }
-  .shelves { --shelf-h: 18px; }
+  .shelves { --shelf-h: 21px; }
   .focus { left: 50%; right: auto; bottom: 24px; width: min(520px, calc(100% - 32px)); translate: -50% 0; padding: 20px 22px 12px; }
 }
 
