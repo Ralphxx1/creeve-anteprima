@@ -4,125 +4,86 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>CREEVE · Una suola, otto colori</title>
-  <meta name="claude:search" content="Template di negozio online per le sneaker CREEVE: home, shop, scheda prodotto e pagina del marchio. Si sceglie uno degli otto colori della stessa scarpa, la taglia, e si aggiunge al carrello laterale. Stile chiaro con tessere pastello e foto prodotto su fondo grigio; e-commerce di scarpe in stile Shopify.">
+  <meta name="claude:search" content="Template di negozio online per le sneaker CREEVE: home con la parete blu e gli scaffali (tocchi una scarpa e si avvicina), shop, scheda prodotto e pagina del marchio. Struttura in stile EME Studios, blu royal della scatola CREEVE; e-commerce di scarpe da portare su Shopify.">
   <meta name="description" content="CREEVE 01: sneaker con suola alta dentellata e lacci piatti, in otto colori. Spedizione gratuita da 100 €, reso entro 30 giorni.">
-  <meta name="theme-color" content="#F4F4F1">
+  <meta name="theme-color" content="#2A6BDF">
   <link rel="preload" href="assets/fonts/archivo-var-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" as="image" href="assets/img/cielo-side-1600.webp" imagesrcset="assets/img/cielo-side-800.webp 800w, assets/img/cielo-side-1600.webp 1600w" imagesizes="(min-width:1100px) 56vw, 100vw">
+  <link rel="preload" href="assets/fonts/cormorant-garamond-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
   <link rel="stylesheet" href="assets/styles.css">
-  <script>/* intro alla prima visita: si spegne da sola se il movimento non parte */(function(){try{if(!sessionStorage.getItem('cr-curtain')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){var h=document.documentElement;h.classList.add('cr-intro');setTimeout(function(){h.classList.remove('cr-intro')},1300)}}catch(e){}})();</script>
 </head>
 <body data-page="home">
   <div id="chrome-top"></div>
 
   <main id="main">
-    <!-- Horizon: cr-hero-wall (sezione su misura: foto + parete delle scatole + CTA) -->
-    <section class="hero wrap" data-hero aria-labelledby="hero-title">
-      <div class="hero__grid">
-        <div class="hero__stage" data-hero-stage>
-          <img data-hero-img src="assets/img/cielo-side-1600.webp" srcset="assets/img/cielo-side-800.webp 800w, assets/img/cielo-side-1600.webp 1600w" sizes="(min-width:1100px) 56vw, 100vw" alt="CREEVE 01, la sneaker con suola alta dentellata, vista di lato" width="1600" height="2400" fetchpriority="high">
-          <div class="label" data-label>
-            <div class="label__top"><span>CREEVE</span><span class="dia" aria-hidden="true"><i></i><i></i><i></i></span></div>
-            <dl><dt>Art.</dt><dd>CR01</dd><dt>Col.</dt><dd data-label-col>Cielo</dd><dt>Taglie</dt><dd>36-45</dd></dl>
-            <div class="label__bars" aria-hidden="true"></div>
-          </div>
-        </div>
-        <div class="hero__copy">
-          <h1 class="h-display" id="hero-title" data-split>Una suola. Otto colori.</h1>
-          <p class="lead">La CREEVE 01 con la suola alta dentellata e i lacci piatti. Tocca un colore: la scarpa cambia.</p>
-          <div data-wall role="group" aria-label="Colore"></div>
-          <div class="hero__buy">
-            <div class="hero__meta"><strong data-hero-name>CREEVE 01 Cielo</strong><span class="muted" style="font-size:.8125rem">Prezzo <span class="sample-tag">esempio</span></span></div>
-            <span class="sr-only" data-hero-mat>Camoscio celeste, punta in camoscio grigio</span>
-            <a class="btn btn--block" href="prodotto.html#cielo" data-hero-link>Scegli la taglia · <span class="price">169,00 €</span><i class="ph ph-arrow-right" aria-hidden="true"></i></a>
+    <!-- Horizon: cr-wall (sezione su misura: parete blu con scaffali di vetro; tocchi una scarpa e si avvicina) -->
+    <section class="hero" data-hero aria-labelledby="hero-title">
+      <div class="hero__head wrap">
+        <h1 class="wordmark" id="hero-title">CREEVE.<span class="sr-only"> La sneaker CREEVE 01 in otto colori</span></h1>
+        <p class="hero__sub">La CREEVE 01 in otto colori. Tocca una scarpa per guardarla da vicino.</p>
+      </div>
+      <div class="hero__body">
+        <ul class="shelves" data-shelves aria-label="La parete: otto colori"></ul>
+        <div class="focus" data-focus role="region" aria-label="Scarpa selezionata" hidden>
+          <figure class="focus__stage"><img data-focus-img src="assets/img/cielo-side-800.webp" alt="" width="1600" height="2400"></figure>
+          <div class="focus__info">
+            <p class="focus__name" data-focus-name>CREEVE 01</p>
+            <p class="focus__mat" data-focus-mat></p>
+            <p class="focus__mat"><span class="price" data-focus-price>169,00 €</span> <span class="sample-tag">esempio</span></p>
+            <div class="focus__row">
+              <button class="round-btn" type="button" data-focus-prev aria-label="Colore precedente"><i class="ph ph-caret-left" aria-hidden="true"></i></button>
+              <a class="btn btn--light" href="prodotto.html" data-focus-link>Scegli la taglia</a>
+              <button class="round-btn" type="button" data-focus-next aria-label="Colore successivo"><i class="ph ph-caret-right" aria-hidden="true"></i></button>
+            </div>
+            <button class="focus__close" type="button" data-focus-close><i class="ph ph-arrow-left" aria-hidden="true"></i>Torna alla parete</button>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Horizon: cr-trust-strip (blocchi: icona + titolo + testo) -->
-    <section class="trust" aria-label="Spedizioni, resi e pagamenti">
-      <ul class="wrap">
-        <li><i class="ph ph-truck" aria-hidden="true"></i><p style="margin:0"><b>Spedizione gratuita</b><span>Da 100 €, in 24/48 ore.</span></p></li>
-        <li><i class="ph ph-arrow-counter-clockwise" aria-hidden="true"></i><p style="margin:0"><b>Reso entro 30 giorni</b><span>Cambi taglia senza costi.</span></p></li>
-        <li><i class="ph ph-ruler" aria-hidden="true"></i><p style="margin:0"><b>Calza regolare</b><span><button type="button" data-open="guide" style="border:0;background:none;padding:0;text-decoration:underline;cursor:pointer;color:inherit">Guida alle taglie</button></span></p></li>
-        <li><i class="ph ph-credit-card" aria-hidden="true"></i><p style="margin:0"><b>Paghi in 3 rate</b><span>Carta, PayPal, Apple Pay.</span></p></li>
-      </ul>
-    </section>
-
-    <!-- Horizon: product-list (griglia 4 colonne, seconda immagine al passaggio, quick add) -->
+    <!-- Horizon: product-list (titolo a schede Tutti / Chiari / Scuri / Denim, 2 colonne mobile / 4 desktop) -->
     <section class="section wrap" id="colori" aria-labelledby="colori-title">
-      <div class="section-head">
-        <div class="row">
-          <h2 class="h2" id="colori-title" data-split>Tutti i colori</h2>
-          <a class="link-arrow" href="shop.html">Vai allo shop <i class="ph ph-arrow-right" aria-hidden="true"></i></a>
-        </div>
+      <h2 class="sr-only" id="colori-title">Tutti i colori</h2>
+      <div class="tabs" role="group" aria-label="Filtra per colore">
+        <button class="tab" type="button" data-tab="" aria-pressed="true">Tutti</button><span class="tabs__sep" aria-hidden="true">/</span>
+        <button class="tab" type="button" data-tab="chiari" aria-pressed="false">Chiari</button><span class="tabs__sep" aria-hidden="true">/</span>
+        <button class="tab" type="button" data-tab="scuri" aria-pressed="false">Scuri</button><span class="tabs__sep" aria-hidden="true">/</span>
+        <button class="tab" type="button" data-tab="denim" aria-pressed="false">Denim</button>
       </div>
-      <div class="grid" data-grid="all" data-reveal-group></div>
+      <div class="grid" data-grid="all" data-reveal-group aria-live="polite"></div>
+    </section>
+
+    <!-- Horizon: collection-links (due banner a tutta larghezza con pulsante di vetro) -->
+    <section class="banners" aria-label="Collezioni">
+      <a class="banner" href="shop.html#chiari" data-reveal><img src="assets/img/cielo-pair-800.webp" srcset="assets/img/cielo-pair-800.webp 800w, assets/img/cielo-pair-1600.webp 1600w" sizes="(min-width:768px) 50vw, 100vw" alt="Cielo, il paio di tre quarti" loading="lazy" width="800" height="1200"><span class="glass-btn">Vedi i chiari</span></a>
+      <a class="banner" href="shop.html#denim" data-reveal><img src="assets/img/riva-pair-800.webp" srcset="assets/img/riva-pair-800.webp 800w, assets/img/riva-pair-1600.webp 1600w" sizes="(min-width:768px) 50vw, 100vw" alt="Riva, il paio in denim chiaro" loading="lazy" width="800" height="1200"><span class="glass-btn">Vedi il denim</span></a>
     </section>
 
     <!-- Horizon: cr-spin (sezione su misura: sequenza di 4 foto guidata dallo scroll) -->
     <section class="spin" data-spin aria-labelledby="spin-title">
       <div class="wrap section spin__inner">
         <div class="spin__frames" data-spin-frames>
-          <figure class="spin__frame" style="margin:0"><img src="assets/img/notte-side-800.webp" srcset="assets/img/notte-side-800.webp 800w, assets/img/notte-side-1600.webp 1600w" sizes="(min-width:768px) 50vw, 50vw" alt="Notte, di lato" loading="lazy" width="800" height="1200"></figure>
-          <figure class="spin__frame" style="margin:0"><img src="assets/img/notte-back34-800.webp" srcset="assets/img/notte-back34-800.webp 800w, assets/img/notte-back34-1600.webp 1600w" sizes="(min-width:768px) 50vw, 50vw" alt="Notte, di tre quarti da dietro" loading="lazy" width="800" height="1200"></figure>
-          <figure class="spin__frame" style="margin:0"><img src="assets/img/notte-back-800.webp" srcset="assets/img/notte-back-800.webp 800w, assets/img/notte-back-1600.webp 1600w" sizes="(min-width:768px) 50vw, 50vw" alt="Notte, da dietro, con i tre rombi sul tallone" loading="lazy" width="800" height="1200"></figure>
-          <figure class="spin__frame" style="margin:0"><img src="assets/img/notte-pair-800.webp" srcset="assets/img/notte-pair-800.webp 800w, assets/img/notte-pair-1600.webp 1600w" sizes="(min-width:768px) 50vw, 50vw" alt="Notte, il paio" loading="lazy" width="800" height="1200"></figure>
+          <figure class="spin__frame"><img src="assets/img/notte-side-800.webp" srcset="assets/img/notte-side-800.webp 800w, assets/img/notte-side-1600.webp 1600w" sizes="(min-width:768px) 50vw, 100vw" alt="Notte, di lato" loading="lazy" width="800" height="1200"></figure>
+          <figure class="spin__frame"><img src="assets/img/notte-back34-800.webp" srcset="assets/img/notte-back34-800.webp 800w, assets/img/notte-back34-1600.webp 1600w" sizes="(min-width:768px) 50vw, 100vw" alt="Notte, di tre quarti da dietro" loading="lazy" width="800" height="1200"></figure>
+          <figure class="spin__frame"><img src="assets/img/notte-back-800.webp" srcset="assets/img/notte-back-800.webp 800w, assets/img/notte-back-1600.webp 1600w" sizes="(min-width:768px) 50vw, 100vw" alt="Notte, da dietro, con i tre rombi sul tallone" loading="lazy" width="800" height="1200"></figure>
+          <figure class="spin__frame"><img src="assets/img/notte-pair-800.webp" srcset="assets/img/notte-pair-800.webp 800w, assets/img/notte-pair-1600.webp 1600w" sizes="(min-width:768px) 50vw, 100vw" alt="Notte, il paio" loading="lazy" width="800" height="1200"></figure>
         </div>
-        <div style="display:grid;gap:18px">
-          <h2 class="h2" id="spin-title" data-split>Gira la scarpa</h2>
-          <p class="lead">La Notte da quattro lati. Ogni dettaglio, uno alla volta.</p>
+        <div style="display:grid;gap:20px">
+          <h2 class="spin__title" id="spin-title" data-split>Gira la scarpa</h2>
           <ul class="spin__notes" data-spin-notes>
             <li class="is-on"><i class="ph ph-sneaker" aria-hidden="true"></i><p style="margin:0"><b>Suola alta dentellata</b><span>Il battistrada a dente corre tutto intorno: è la firma della scarpa.</span></p></li>
             <li><i class="ph ph-scissors" aria-hidden="true"></i><p style="margin:0"><b>Cuciture a vista</b><span>Filo chiaro in contrasto su denim e pelle.</span></p></li>
             <li><i class="ph ph-diamond" aria-hidden="true"></i><p style="margin:0"><b>Tre rombi sul tallone</b><span>Il segno CREEVE, sul retro di ogni paio.</span></p></li>
             <li><i class="ph ph-link-simple" aria-hidden="true"></i><p style="margin:0"><b>Lacci piatti oversize</b><span>Larghi e morbidi, da stringere o lasciare lenti.</span></p></li>
           </ul>
-          <a class="btn btn--ghost" href="prodotto.html#notte" style="justify-self:start">Vedi la Notte</a>
-        </div>
-      </div>
-    </section>
-
-    <!-- Horizon: featured-product (foto, taglie, aggiungi) -->
-    <section class="section wrap" data-feature="ghiaccio" aria-labelledby="feat-title">
-      <div class="feature">
-        <div class="feature__media">
-          <figure data-reveal><img src="assets/img/ghiaccio-pair-800.webp" srcset="assets/img/ghiaccio-pair-800.webp 800w, assets/img/ghiaccio-pair-1600.webp 1600w" sizes="(min-width:768px) 54vw, 100vw" alt="Ghiaccio, il paio di tre quarti" loading="lazy" width="800" height="1200"></figure>
-          <figure data-reveal><img src="assets/img/ghiaccio-side-800.webp" srcset="assets/img/ghiaccio-side-800.webp 800w, assets/img/ghiaccio-side-1600.webp 1600w" sizes="(min-width:768px) 27vw, 50vw" alt="Ghiaccio, di lato" loading="lazy" width="800" height="1200"></figure>
-          <figure data-reveal><img src="assets/img/ghiaccio-back-800.webp" srcset="assets/img/ghiaccio-back-800.webp 800w, assets/img/ghiaccio-back-1600.webp 1600w" sizes="(min-width:768px) 27vw, 50vw" alt="Ghiaccio, da dietro" loading="lazy" width="800" height="1200"></figure>
-        </div>
-        <div class="feature__panel">
-          <h2 class="h2" id="feat-title" data-split>Ghiaccio, la più chiara</h2>
-          <p class="lead">Bianco latte con un riflesso ghiaccio sul fianco e il colletto nero a chiudere.</p>
-          <div class="hero__meta"><strong>CREEVE 01 Ghiaccio</strong><span><span class="price">169,00 €</span> <span class="sample-tag">esempio</span></span></div>
-          <div data-feature-sizes></div>
-          <button class="btn btn--block" type="button" data-add>Aggiungi al carrello</button>
-          <ul class="assure">
-            <li><i class="ph ph-truck" aria-hidden="true"></i>Spedizione gratuita da 100 €</li>
-            <li><i class="ph ph-arrow-counter-clockwise" aria-hidden="true"></i>Reso e cambio taglia entro 30 giorni</li>
-          </ul>
-        </div>
-      </div>
-    </section>
-
-    <!-- Horizon: media-with-content (immagine + testo + link) -->
-    <section class="section wrap" aria-labelledby="story-title" style="padding-top:0">
-      <div class="story">
-        <div class="story__img" data-reveal><img src="assets/img/inchiostro-pair-800.webp" srcset="assets/img/inchiostro-pair-800.webp 800w, assets/img/inchiostro-pair-1600.webp 1600w" sizes="(min-width:768px) 50vw, 100vw" alt="Inchiostro, il paio con i lacci bianchi" loading="lazy" width="800" height="1200"></div>
-        <div class="story__text">
-          <h2 class="h2" id="story-title" data-split>Un modello solo, fatto con cura</h2>
-          <p class="lead">CREEVE parte da un'idea semplice: una sola scarpa, curata in ogni dettaglio, e tanti colori quanti sono i modi di portarla.</p>
-          <p class="sample-note" style="margin:0">Testo di esempio, da sostituire con la storia del marchio.</p>
-          <a class="link-arrow" href="marchio.html" style="justify-self:start">Scopri il marchio <i class="ph ph-arrow-right" aria-hidden="true"></i></a>
+          <a class="btn" href="prodotto.html#notte" style="justify-self:start">Vedi la Notte</a>
         </div>
       </div>
     </section>
 
     <!-- Horizon: collapsible-content (domande frequenti) -->
-    <section class="section wrap" id="faq" aria-labelledby="faq-title" style="padding-top:0">
-      <h2 class="h2" id="faq-title" data-split>Domande frequenti</h2>
+    <section class="section wrap" id="faq" aria-labelledby="faq-title" style="padding-top:8px">
+      <h2 class="h2" id="faq-title" data-split style="margin-bottom:14px">Domande frequenti</h2>
       <div class="faq">
         <details class="acc"><summary>Come calza?<i class="ph ph-plus" aria-hidden="true"></i></summary><div class="acc__body"><p>Calza regolare: prendi la tua taglia di sempre. Se sei a metà tra due taglie, scegli quella più grande.</p></div></details>
         <details class="acc"><summary>Quanto costa la spedizione?<i class="ph ph-plus" aria-hidden="true"></i></summary><div class="acc__body"><p>È gratuita da 100 €. Sotto quella cifra costa 6,90 € e arriva in 24/48 ore lavorative.</p></div></details>

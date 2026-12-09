@@ -4,50 +4,49 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>CREEVE 01 · CREEVE</title>
-  <meta name="claude:search" content="Template di negozio online per le sneaker CREEVE: home, shop, scheda prodotto e pagina del marchio. Si sceglie uno degli otto colori della stessa scarpa, la taglia, e si aggiunge al carrello laterale. Stile chiaro con tessere pastello e foto prodotto su fondo grigio; e-commerce di scarpe in stile Shopify.">
+  <meta name="claude:search" content="Template di negozio online per le sneaker CREEVE: home con la parete blu e gli scaffali (tocchi una scarpa e si avvicina), shop, scheda prodotto e pagina del marchio. Struttura in stile EME Studios, blu royal della scatola CREEVE; e-commerce di scarpe da portare su Shopify.">
   <meta name="description" content="CREEVE 01: suola alta dentellata, lacci piatti, otto colori. Scegli colore e taglia.">
-  <meta name="theme-color" content="#F4F4F1">
+  <meta name="theme-color" content="#FAFAFA">
   <link rel="preload" href="assets/fonts/archivo-var-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
   <link rel="stylesheet" href="assets/styles.css">
 </head>
 <body data-page="product">
   <div id="chrome-top"></div>
-  <main id="main" class="wrap">
-    <!-- Horizon: product-information (galleria + dettagli prodotto) -->
+  <main id="main" class="page wrap">
+    <!-- Horizon: product-information (galleria con miniature + dettagli prodotto) -->
     <section class="pdp" data-pdp aria-labelledby="pdp-title">
       <div class="gallery" data-gallery aria-label="Foto del prodotto"></div>
       <div class="pdp__info" data-buy>
-        <h1 class="pdp__title" id="pdp-title" data-pdp-title>CREEVE 01</h1>
-        <div class="pdp__price"><span class="price" data-pdp-price>169,00 €</span><span class="muted" style="font-size:.875rem">Tasse incluse <span class="sample-tag">esempio</span></span></div>
-        <p class="lead" data-pdp-note style="font-size:.9375rem"></p>
+        <div class="pdp__head">
+          <h1 class="pdp__title" id="pdp-title" data-pdp-title>CREEVE 01</h1>
+          <div class="pdp__price"><span class="price" data-pdp-price>169,00 €</span><span class="muted" style="font-size:.8125rem">Tasse incluse <span class="sample-tag">esempio</span></span></div>
+        </div>
+        <p class="pdp__note" data-pdp-note></p>
         <div>
-          <p style="margin:0 0 8px;font-weight:650">Colore: <span data-pdp-colorname style="font-weight:500"></span></p>
-          <div class="colors" data-pdp-colors></div>
+          <p class="opt-label">Colore <span data-pdp-colorname></span></p>
+          <ul class="color-row" data-pdp-colors role="list"></ul>
         </div>
         <div data-pdp-sizes></div>
         <button class="btn btn--block" type="button" data-add data-add-main>Aggiungi al carrello</button>
-        <div class="pdp__label-row">
-          <div data-pdp-label></div>
-          <ul class="assure">
-            <li><i class="ph ph-truck" aria-hidden="true"></i>Gratis da 100 €</li>
-            <li><i class="ph ph-arrow-counter-clockwise" aria-hidden="true"></i>Reso in 30 giorni</li>
-            <li><i class="ph ph-credit-card" aria-hidden="true"></i>Anche in 3 rate</li>
-          </ul>
-        </div>
+        <ul class="assure">
+          <li><i class="ph ph-truck" aria-hidden="true"></i>Gratis da 100 €</li>
+          <li><i class="ph ph-arrow-counter-clockwise" aria-hidden="true"></i>Reso in 30 giorni</li>
+          <li><i class="ph ph-credit-card" aria-hidden="true"></i>Anche in 3 rate</li>
+        </ul>
         <div class="faq">
-          <details class="acc" open><summary>Materiali<i class="ph ph-plus" aria-hidden="true"></i></summary><div class="acc__body"><p data-pdp-materials></p></div></details>
+          <details class="acc" open><summary>Dettagli prodotto<i class="ph ph-plus" aria-hidden="true"></i></summary><div class="acc__body"><p data-pdp-materials></p></div></details>
           <details class="acc"><summary>Vestibilità<i class="ph ph-plus" aria-hidden="true"></i></summary><div class="acc__body"><p>Calza regolare. Tra due taglie, scegli la più grande. <button type="button" data-open="guide" style="border:0;background:none;padding:0;text-decoration:underline;cursor:pointer;color:inherit">Guida alle taglie</button></p></div></details>
-          <details class="acc"><summary>Spedizioni e resi<i class="ph ph-plus" aria-hidden="true"></i></summary><div class="acc__body"><p>Spedizione in 24/48 ore lavorative, gratuita da 100 €. Reso o cambio entro 30 giorni.</p></div></details>
+          <details class="acc"><summary>Spedizione e resi<i class="ph ph-plus" aria-hidden="true"></i></summary><div class="acc__body"><p>Spedizione in 24/48 ore lavorative, gratuita da 100 €. Reso o cambio entro 30 giorni.</p></div></details>
           <details class="acc"><summary>Cura<i class="ph ph-plus" aria-hidden="true"></i></summary><div class="acc__body"><p>Spazzola morbida a scarpa asciutta. Niente lavatrice.</p></div></details>
         </div>
-        <p class="sample-note" style="margin:0" data-pdp-mat></p>
+        <p class="sample-note" style="margin:0">Nome colore, materiali e prezzo di esempio: da confermare col cliente.</p>
       </div>
     </section>
 
     <!-- Horizon: product-recommendations ("Altri colori") -->
     <section class="section" aria-labelledby="others-title">
-      <div class="section-head"><div class="row"><h2 class="h2" id="others-title" data-split>Altri colori</h2><a class="link-arrow" href="shop.html">Tutti <i class="ph ph-arrow-right" aria-hidden="true"></i></a></div></div>
+      <h2 class="h2" id="others-title" data-split style="margin-bottom:18px">Altri colori</h2>
       <div class="grid" data-others data-reveal-group></div>
     </section>
   </main>

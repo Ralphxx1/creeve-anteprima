@@ -1,7 +1,7 @@
 /* CREEVE · chrome, carrello, cassetti e logica delle pagine.
-   Chrome (annuncio, header, cassetti, footer) iniettato qui: si modifica qui,
-   non nelle pagine HTML. Su Shopify ogni parte corrisponde a una sezione
-   Horizon (vedi GUIDA-SHOPIFY.md). */
+   Chrome (header con striscia, cassetti, iscrizione, footer) iniettato qui:
+   si modifica qui, non nelle pagine HTML. Su Shopify ogni parte corrisponde a
+   una sezione Horizon (vedi GUIDA-SHOPIFY.md). */
 (function () {
   'use strict';
   document.documentElement.classList.add('js');
@@ -10,6 +10,7 @@
   var P = window.CR_PRODUCTS;
   var page = document.body.dataset.page;
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var EASE = 'cubic-bezier(0.16, 1, 0.3, 1)';
 
   /* ---------- helper ---------- */
   function img(file, w) { return 'assets/img/' + file + '-' + (w || 800) + '.webp'; }
@@ -18,49 +19,38 @@
   function eur(n) { return fmt.format(n); }
   function byHandle(h) { return P.find(function (p) { return p.handle === h; }) || P[0]; }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function boxVar(p) { return 'var(--box-' + p.box + ')'; }
-  function dia() { return '<span class="dia" aria-hidden="true"><i></i><i></i><i></i></span>'; }
   function $(s, r) { return (r || document).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
   /* parametro da query (?c=notte) o da hash (#notte): l'hash regge anche dentro frame e anteprime */
   function param(name) { var q = new URLSearchParams(location.search).get(name); return q || decodeURIComponent(location.hash.replace(/^#/, '')) || null; }
-  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
   function picture(file, alt, sizes, cls, eager) {
     return '<img class="' + (cls || '') + '" src="' + img(file) + '" srcset="' + srcset(file) + '" sizes="' + (sizes || '50vw') +
       '" alt="' + esc(alt) + '" width="800" height="1200"' + (eager ? ' fetchpriority="high"' : ' loading="lazy"') + ' decoding="async">';
   }
-
-  function label(p, size) {
-    return '<div class="label" data-label>' +
-      '<div class="label__top"><span>CREEVE</span>' + dia() + '</div>' +
-      '<dl><dt>Art.</dt><dd>CR01</dd>' +
-      '<dt>Col.</dt><dd data-label-col>' + esc(p.name) + '</dd>' +
-      '<dt>Tg. EU</dt><dd data-label-size>' + (size || 'scegli') + '</dd></dl>' +
-      '<div class="label__bars" aria-hidden="true"></div></div>';
-  }
-
-  function swatchLinks(current) {
-    return '<div class="swatches" aria-label="Altri colori">' + P.map(function (q) {
-      return '<a class="swatch" href="prodotto.html#' + q.handle + '" style="--a:' + q.swatch[0] + ';--b:' + q.swatch[1] + '"' +
-        (q.handle === current ? ' aria-current="true"' : '') + ' title="' + esc(q.name) + '"><span class="sr-only">' + esc(q.name) + '</span></a>';
-    }).join('') + '</div>';
-  }
+  function fullName(p) { return M.name + ' ' + p.name; }
+  function anim(el, frames, opts) { return (!reduce && el && el.animate) ? el.animate(frames, opts) : null; }
 
   /* Horizon: _product-card (seconda immagine al passaggio + quick add) */
   function card(p) {
-    return '<article class="card" data-card data-handle="' + p.handle + '" style="--box:' + boxVar(p) + '">' +
-      '<a class="card__media" href="prodotto.html#' + p.handle + '" tabindex="-1" aria-hidden="true">' +
-      picture(p.images.side, '', '(min-width:1100px) 25vw, 50vw', 'main') +
-      picture(p.images.back34, '', '(min-width:1100px) 25vw, 50vw', 'alt') +
-      '<span class="card__box">' + esc(p.name) + '</span></a>' +
-      '<div class="card__info"><a class="card__title" href="prodotto.html#' + p.handle + '">' + esc(M.name) + '<br>' + esc(p.name) + '</a>' +
+    var href = 'prodotto.html#' + p.handle;
+    return '<article class="card" data-card data-handle="' + p.handle + '">' +
+      '<div class="card__media"><a href="' + href + '" tabindex="-1" aria-hidden="true">' +
+      picture(p.images.side, '', '(min-width:1100px) 25vw, (min-width:768px) 33vw, 50vw', 'main') +
+      picture(p.images.back34, '', '(min-width:1100px) 25vw, (min-width:768px) 33vw, 50vw', 'alt') + '</a>' +
+      (p.tag ? '<span class="card__tag">' + esc(p.tag) + '</span>' : '') +
+      '<button class="card__add" type="button" data-quick="' + p.handle + '" aria-label="Aggiungi ' + esc(fullName(p)) + ' al carrello"><i class="ph ph-plus" aria-hidden="true"></i></button></div>' +
+      '<a class="card__title" href="' + href + '">' + esc(fullName(p)) + '</a>' +
       '<span class="price">' + eur(M.price) + '</span>' +
-      '<span class="card__mat">' + esc(p.materials) + '</span></div>' +
-      '<div class="card__foot">' + swatchDots(p) +
-      '<button class="quick" type="button" data-quick="' + p.handle + '" aria-label="Aggiungi ' + esc(p.name) + ' al carrello"><i class="ph ph-plus" aria-hidden="true"></i></button></div>' +
+      '<span class="dots" aria-hidden="true"><i style="--a:' + p.swatch[0] + ';--b:' + p.swatch[1] + '"></i></span>' +
       '</article>';
   }
-  function swatchDots(p) {
-    return '<span class="swatches" aria-hidden="true"><i class="swatch" style="--a:' + p.swatch[0] + ';--b:' + p.swatch[1] + '"></i></span>';
+
+  /* miniature dei colori (menu e carrello vuoto) */
+  function miniColors(active) {
+    return '<ul class="mini-colors" role="list">' + P.map(function (p) {
+      return '<li><a href="prodotto.html#' + p.handle + '"' + (p.handle === active ? ' aria-current="true"' : '') + '>' +
+        '<img src="' + img(p.images.side) + '" alt="" width="800" height="1200" loading="lazy" decoding="async">' + esc(p.name) + '</a></li>';
+    }).join('') + '</ul>';
   }
 
   /* ---------- carrello (sessionStorage: sopravvive al cambio pagina) ---------- */
@@ -94,56 +84,65 @@
     if (page === 'shop') return tone ? n.key === tone : n.key === 'shop';
     return false;
   }
+  var TICKER = [M.name + ' in otto colori', 'Spedizione gratuita da ' + eur(M.freeShippingFrom).replace(',00', ''), 'Reso entro ' + M.returnDays + ' giorni', 'Paghi anche in 3 rate'];
 
   function renderChrome() {
     var top = $('#chrome-top');
     var bottom = $('#chrome-bottom');
     if (top) {
+      var run = TICKER.map(function (t) { return '<span>' + esc(t) + '<i class="ph ph-diamond" aria-hidden="true"></i></span>'; }).join('');
+      run = run + run;
       top.innerHTML =
         '<a class="skip" href="#main">Vai al contenuto</a>' +
-        /* Horizon: header-announcements */
-        '<div class="announce">Spedizione gratuita da ' + eur(M.freeShippingFrom).replace(',00', '') + '. Reso entro ' + M.returnDays + ' giorni. <span class="sample-tag">esempio</span></div>' +
-        /* Horizon: header (logo al centro, menu a sinistra, icone a destra) */
-        '<header class="header" data-header><div class="wrap header__bar">' +
+        /* Horizon: header (striscia annunci a scorrimento + barra flottante) */
+        '<header class="header" data-header>' +
+        '<div class="ticker" aria-hidden="true"><div class="ticker__track">' + run + run + '</div></div>' +
+        '<p class="sr-only">' + esc(TICKER.slice(1, 3).join('. ')) + '.</p>' +
+        '<div class="header__bar">' +
         '<div class="header__left"><button class="icon-btn menu-toggle" type="button" data-open="menu" aria-label="Apri il menu"><i class="ph ph-list" aria-hidden="true"></i></button>' +
         '<nav class="header__nav" aria-label="Principale">' + NAV.map(function (n) {
           return '<a href="' + n.href + '"' + (current(n) ? ' aria-current="page"' : '') + '>' + n.label + '</a>';
         }).join('') + '</nav></div>' +
-        '<a class="logo" href="index.html" aria-label="CREEVE, vai alla home">CREEVE' + dia() + '</a>' +
+        '<a class="logo" href="index.html" aria-label="CREEVE, vai alla home">CREEVE.</a>' +
         '<div class="header__right"><a class="icon-btn" href="shop.html" aria-label="Cerca nel negozio"><i class="ph ph-magnifying-glass" aria-hidden="true"></i></a>' +
         '<button class="icon-btn" type="button" data-open="cart" aria-label="Apri il carrello"><i class="ph ph-handbag" aria-hidden="true"></i><span class="cart-count" data-cart-count>0</span></button></div>' +
-        '</div></header><div data-header-sentinel style="position:absolute;top:120px;height:1px;width:1px"></div>';
+        '</div></header><div data-header-sentinel aria-hidden="true" style="position:absolute;top:90px;height:1px;width:1px"></div>';
     }
     if (bottom) {
       bottom.innerHTML =
-        /* Horizon: footer + email-signup */
-        '<footer class="footer"><div class="wrap">' +
-        '<div class="footer__grid">' +
-        '<form class="newsletter" data-newsletter novalidate><h3>Nuovi colori, prima degli altri</h3>' +
-        '<p class="muted" style="margin:0">Una mail quando esce una colorazione. Niente altro.</p>' +
-        '<div class="field"><label for="nl-email">Email</label><input id="nl-email" name="email" type="email" autocomplete="email" placeholder="nome@esempio.it" required></div>' +
-        '<button class="btn" type="submit">Iscriviti</button><p class="form-msg" data-nl-msg role="status"></p></form>' +
-        '<div><h3>Negozio</h3><ul>' + NAV.slice(0, 4).map(function (n) { return '<li><a href="' + n.href + '">' + n.label + '</a></li>'; }).join('') + '</ul></div>' +
-        '<div><h3>Aiuto</h3><ul><li><a href="index.html#faq">Domande frequenti</a></li><li><button class="link-plain" type="button" data-open="guide" style="border:0;background:none;padding:0;cursor:pointer;text-align:left">Guida alle taglie</button></li><li><a href="index.html#faq">Spedizioni e resi</a></li><li><a href="marchio.html">Il marchio</a></li><li><a href="mailto:ciao@creeve.example">Contatti</a></li></ul></div>' +
+        /* Horizon: email-signup */
+        '<section class="signup wrap" aria-labelledby="signup-title"><form data-newsletter novalidate>' +
+        '<h2 id="signup-title">Iscriviti: i nuovi colori li vedi prima</h2>' +
+        '<label class="lbl" for="nl-email">Indirizzo email</label>' +
+        '<div class="signup__field"><input id="nl-email" name="email" type="email" autocomplete="email" placeholder="nome@esempio.it" required>' +
+        '<button type="submit" aria-label="Iscriviti"><i class="ph ph-arrow-right" aria-hidden="true"></i></button></div>' +
+        '<label class="check"><input type="checkbox" name="privacy" required>Ho letto e accetto l’informativa sulla privacy</label>' +
+        '<p class="form-msg" data-nl-msg role="status"></p></form></section>' +
+        /* Horizon: footer (blocchi menu + testo) */
+        '<footer class="footer"><div class="wrap"><div class="footer__cols">' +
+        footCol('CREEVE', NAV.map(function (n) { return '<li><a href="' + n.href + '">' + n.label + '</a></li>'; }).join('')) +
+        footCol('Aiuto', '<li><a href="index.html#faq">Domande frequenti</a></li><li><button class="link-plain" type="button" data-open="guide">Guida alle taglie</button></li><li><a href="index.html#faq">Spedizioni e resi</a></li><li><a href="mailto:ciao@creeve.example">Contatti</a></li>') +
+        footCol('Social', '<li><a href="#">Instagram</a></li><li><a href="#">TikTok</a></li>') +
         '</div>' +
-        '<div class="footer__base"><span>&copy; 2026 CREEVE. Template di presentazione: testi, prezzi e dati legali di esempio.</span>' +
-        '<span><a href="#" aria-label="Instagram"><i class="ph ph-instagram-logo" aria-hidden="true"></i> Instagram</a> &nbsp; <a href="#" aria-label="TikTok"><i class="ph ph-tiktok-logo" aria-hidden="true"></i> TikTok</a></span></div>' +
-        '<p class="footer__word" aria-hidden="true">CREEVE</p>' +
+        '<p class="footer__word" aria-hidden="true">CREEVE.</p>' +
+        '<div class="footer__base"><span>&copy; 2026 CREEVE</span><span>Template di presentazione: testi, prezzi e dati legali di esempio.</span></div>' +
         '</div></footer>' +
         drawers() +
         '<div class="toast" data-toast role="status" aria-live="polite"></div>';
     }
+  }
+  function footCol(title, items) {
+    return '<details data-foot><summary>' + title + '<i class="ph ph-plus" aria-hidden="true"></i></summary><ul>' + items + '</ul></details>';
   }
 
   function drawers() {
     return '<div class="scrim" data-scrim></div>' +
       /* Horizon: header drawer menu */
       '<aside class="drawer drawer--left" id="drawer-menu" aria-label="Menu" aria-hidden="true">' +
-      '<div class="drawer__head"><a class="logo" href="index.html">CREEVE' + dia() + '</a><button class="icon-btn" type="button" data-close aria-label="Chiudi il menu"><i class="ph ph-x" aria-hidden="true"></i></button></div>' +
+      '<div class="drawer__head"><a class="logo" href="index.html">CREEVE.</a><button class="icon-btn" type="button" data-close aria-label="Chiudi il menu"><i class="ph ph-x" aria-hidden="true"></i></button></div>' +
       '<div class="drawer__body"><ul class="menu-links">' + NAV.map(function (n) {
         return '<li><a href="' + n.href + '">' + n.label + '<i class="ph ph-arrow-right" aria-hidden="true"></i></a></li>';
-      }).join('') + '</ul>' +
-      '<p class="muted" style="margin:8px 0 0">Scegli il colore</p>' + wallHTML(null, true) + '</div></aside>' +
+      }).join('') + '</ul>' + miniColors(null) + '</div></aside>' +
       /* Horizon: cart-drawer */
       '<aside class="drawer" id="drawer-cart" aria-label="Carrello" aria-hidden="true">' +
       '<div class="drawer__head"><h2>Carrello</h2><button class="icon-btn" type="button" data-close aria-label="Chiudi il carrello"><i class="ph ph-x" aria-hidden="true"></i></button></div>' +
@@ -162,16 +161,6 @@
       }).join('') + '</tbody></table><p class="sample-note" style="margin:0">Tabella di esempio: da sostituire con le misure reali del cliente.</p></div></aside>';
   }
 
-  /* Selettore colore: una tessera pastello per colorazione, con la foto della scarpa */
-  function wallHTML(active, asLinks) {
-    return '<ul class="wall" role="list">' + P.map(function (p) {
-      var inner = '<img class="box__img" src="' + img(p.images.side) + '" alt="" width="800" height="1200" loading="lazy" decoding="async"><span class="box__name">' + esc(p.name) + '</span>';
-      var style = ' style="--box:' + boxVar(p) + '"';
-      if (asLinks) return '<li><a class="box" href="prodotto.html#' + p.handle + '"' + style + (p.handle === active ? ' aria-current="true"' : '') + '>' + inner + '</a></li>';
-      return '<li><button class="box" type="button" data-box="' + p.handle + '" aria-pressed="' + (p.handle === active) + '"' + style + '>' + inner + '</button></li>';
-    }).join('') + '</ul>';
-  }
-
   function renderCart() {
     var n = cart.count();
     $$('[data-cart-count]').forEach(function (el) { el.textContent = n; el.dataset.empty = n === 0; });
@@ -180,8 +169,8 @@
     if (!body) return;
     var list = cart.items();
     if (!list.length) {
-      body.innerHTML = '<div class="cart-empty"><p class="h2" style="font-size:1.4rem;margin:0">Il carrello è vuoto</p>' +
-        '<p class="muted" style="margin:0">Otto colori, una sola scarpa. Inizia dal colore.</p>' + wallHTML(null, true) + '</div>';
+      body.innerHTML = '<div class="cart-empty"><p style="font-size:1.25rem;font-weight:620;margin:0">Il carrello è vuoto</p>' +
+        '<p class="muted" style="margin:0">Otto colori, una sola scarpa. Inizia dal colore.</p>' + miniColors(null) + '</div>';
       foot.innerHTML = '<a class="btn btn--block" href="shop.html">Vai allo shop</a>';
       return;
     }
@@ -192,8 +181,8 @@
       '<span class="ship-meter__bar" style="--p:' + pct + '%"></span></div>' +
       list.map(function (l, i) {
         var p = byHandle(l.handle);
-        return '<div class="line" style="--box:' + boxVar(p) + '"><a class="line__img" href="prodotto.html#' + p.handle + '">' + picture(p.images.side, p.name, '76px') + '</a>' +
-          '<div><div class="line__name">' + esc(M.name) + ' ' + esc(p.name) + '</div><div class="line__meta">Taglia EU ' + l.size + '</div>' +
+        return '<div class="line"><a class="line__img" href="prodotto.html#' + p.handle + '">' + picture(p.images.side, p.name, '76px') + '</a>' +
+          '<div><div class="line__name">' + esc(fullName(p)) + '</div><div class="line__meta">Taglia EU ' + l.size + '</div>' +
           '<div class="qty"><button type="button" data-qty="' + i + '" data-d="-1" aria-label="Togli un paio"><i class="ph ph-minus" aria-hidden="true"></i></button><span>' + l.qty + '</span>' +
           '<button type="button" data-qty="' + i + '" data-d="1" aria-label="Aggiungi un paio"><i class="ph ph-plus" aria-hidden="true"></i></button></div></div>' +
           '<div style="text-align:right"><div class="price">' + eur(M.price * l.qty) + '</div><button class="line__remove" type="button" data-remove="' + i + '">Rimuovi</button></div></div>';
@@ -218,11 +207,13 @@
     if (f) setTimeout(function () { f.focus({ preventScroll: true }); }, 60);
   }
   function closeDrawers(silent) {
+    var had = $$('.drawer.is-open').length > 0;
     $$('.drawer.is-open').forEach(function (d) { d.classList.remove('is-open'); d.setAttribute('aria-hidden', 'true'); });
     var s = $('[data-scrim]');
     if (s) s.classList.remove('is-open');
     document.body.style.overflow = '';
-    if (!silent && lastFocus) lastFocus.focus({ preventScroll: true });
+    if (!silent && had && lastFocus) lastFocus.focus({ preventScroll: true });
+    return had;
   }
 
   function toast(msg) {
@@ -233,16 +224,15 @@
     toast.t = setTimeout(function () { t.classList.remove('is-on'); }, 2600);
   }
 
-  /* selettore taglie riusabile (scheda prodotto, prodotto in evidenza, quick add) */
-  function sizesHTML(p, name) {
-    return '<fieldset class="sizes" data-sizes="' + p.handle + '"><legend><span>Taglia EU</span><button type="button" data-open="guide" style="border:0;background:none;padding:0;text-decoration:underline;cursor:pointer;font-weight:500">Guida alle taglie</button></legend>' +
+  /* selettore taglie riusabile (scheda prodotto e quick add) */
+  function sizesHTML(p) {
+    return '<fieldset class="sizes" data-sizes="' + p.handle + '"><legend><span>Taglia EU</span><button type="button" data-open="guide">Guida alle taglie</button></legend>' +
       M.sizes.map(function (s) {
         var out = p.soldOut.indexOf(s) > -1;
         return '<button class="size" type="button" data-size="' + s + '" aria-pressed="false"' + (out ? ' disabled aria-label="' + s + ', esaurita"' : '') + '>' + s + '</button>';
       }).join('') + '</fieldset>' +
       '<p class="size-error" data-size-error hidden><i class="ph ph-warning-circle" aria-hidden="true"></i>Scegli la taglia prima di aggiungere.</p>';
   }
-
   function bindSizes(root, onPick) {
     root.addEventListener('click', function (e) {
       var b = e.target.closest('.size');
@@ -261,8 +251,7 @@
   function tryAdd(root, handle, btn) {
     var s = pickedSize(root);
     if (!s) {
-      var err = $('[data-size-error]', root);
-      err.hidden = false;
+      $('[data-size-error]', root).hidden = false;
       document.dispatchEvent(new CustomEvent('cr:size-missing', { detail: { el: $('.sizes', root) } }));
       return false;
     }
@@ -278,10 +267,9 @@
 
   function quickAdd(handle) {
     var p = byHandle(handle);
-    $('[data-sheet-title]').textContent = M.name + ' ' + p.name;
-    var body = $('[data-sheet-body]');
-    body.innerHTML = '<div style="display:flex;gap:12px;align-items:center">' +
-      '<div class="line__img" style="--box:' + boxVar(p) + ';width:76px;flex:none">' + picture(p.images.side, p.name, '76px') + '</div>' +
+    $('[data-sheet-title]').textContent = fullName(p);
+    $('[data-sheet-body]').innerHTML = '<div style="display:flex;gap:12px;align-items:center">' +
+      '<div class="line__img" style="width:76px;flex:none">' + picture(p.images.side, p.name, '76px') + '</div>' +
       '<div><div class="line__name">' + esc(p.name) + '</div><div class="price">' + eur(M.price) + '</div></div></div>' +
       sizesHTML(p) + '<button class="btn btn--block" type="button" data-sheet-add>Aggiungi al carrello</button>';
     openDrawer('sizes');
@@ -303,7 +291,7 @@
         return;
       }
       /* transizione di pagina: la foto della card "vola" nella scheda prodotto */
-      if ((t = e.target.closest('.card a, a.color, a.swatch'))) {
+      if ((t = e.target.closest('.card a, .color-row a, .mini-colors a'))) {
         var c = t.closest('.card');
         var im = c ? $('.card__media .main', c) : t.querySelector('img');
         if (im) im.style.viewTransitionName = 'shoe';
@@ -311,25 +299,29 @@
     });
     var sheetBody = $('[data-sheet-body]');
     if (sheetBody) bindSizes(sheetBody);
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeDrawers(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && closeDrawers()) e.crHandled = true; });
 
     var form = $('[data-newsletter]');
     if (form) form.addEventListener('submit', function (e) {
       e.preventDefault();
       var input = form.email;
       var msg = $('[data-nl-msg]', form);
-      if (!input.value || !input.checkValidity()) {
-        msg.style.color = 'var(--cr-error)';
-        msg.textContent = 'Controlla l’indirizzo: sembra incompleto.';
-        input.setAttribute('aria-invalid', 'true');
-        input.focus();
-        return;
-      }
+      function fail(text, el) { msg.style.color = 'var(--cr-error)'; msg.textContent = text; el.setAttribute('aria-invalid', 'true'); el.focus(); }
+      if (!input.value || !input.checkValidity()) return fail('Controlla l’indirizzo: sembra incompleto.', input);
       input.removeAttribute('aria-invalid');
+      if (!form.privacy.checked) return fail('Spunta la casella della privacy per iscriverti.', form.privacy);
+      form.privacy.removeAttribute('aria-invalid');
       msg.style.color = 'var(--cr-ok)';
       msg.textContent = 'Fatto. Ti scriviamo al prossimo colore.';
       form.reset();
     });
+
+    /* footer: a fisarmonica su mobile, colonne aperte da tablet in su */
+    var wide = window.matchMedia('(min-width: 768px)');
+    function syncFoot() { $$('[data-foot]').forEach(function (d) { d.open = wide.matches; }); }
+    syncFoot();
+    if (wide.addEventListener) wide.addEventListener('change', syncFoot);
+    $$('[data-foot] summary').forEach(function (s) { s.addEventListener('click', function (e) { if (wide.matches) e.preventDefault(); }); });
 
     var header = $('[data-header]');
     var sentinel = $('[data-header-sentinel]');
@@ -342,86 +334,169 @@
     });
   }
 
+  /* ---------- griglia filtrabile per tono ---------- */
+  var TONES = { chiari: 'Chiari', scuri: 'Scuri', denim: 'Denim' };
+  function filterList(t) { return t ? P.filter(function (p) { return p.tone === t; }) : P; }
+
   /* ---------- pagine ---------- */
   var pages = {};
 
   pages.home = function () {
     var hero = $('[data-hero]');
-    if (!hero) return;
-    var active = 'cielo';
-    var p = byHandle(active);
-    $('[data-wall]', hero).innerHTML = wallHTML(active);
-    function show(h) {
-      active = h;
-      p = byHandle(h);
-      $$('[data-box]', hero).forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.box === h)); });
-      $('[data-hero-name]', hero).textContent = M.name + ' ' + p.name;
-      $('[data-hero-mat]', hero).textContent = p.materials;
-      $('[data-hero-link]', hero).href = 'prodotto.html#' + h;
-      $('[data-label-col]', hero).textContent = p.name;
-      document.dispatchEvent(new CustomEvent('cr:hero-swap', { detail: { product: p, src: img(p.images.side, 1600), srcset: srcset(p.images.side) } }));
-      if (!window.gsap || reduce) {
-        var im = $('[data-hero-img]', hero);
-        im.srcset = srcset(p.images.side);
-        im.src = img(p.images.side, 1600);
-      }
-    }
-    hero.addEventListener('click', function (e) {
-      var b = e.target.closest('[data-box]');
-      if (b) show(b.dataset.box);
-    });
-    $('[data-hero-link]', hero).addEventListener('click', function () { $('[data-hero-img]', hero).style.viewTransitionName = 'shoe'; });
+    if (hero) wall(hero);
 
     var grid = $('[data-grid="all"]');
-    if (grid) grid.innerHTML = P.map(card).join('');
-
-    var feat = $('[data-feature]');
-    if (feat) {
-      var fp = byHandle(feat.dataset.feature);
-      $('[data-feature-sizes]', feat).innerHTML = sizesHTML(fp);
-      bindSizes(feat);
-      $('[data-add]', feat).addEventListener('click', function (e) { tryAdd(feat, fp.handle, e.currentTarget); });
+    if (grid) {
+      grid.innerHTML = P.map(card).join('');
+      var tabs = $$('[data-tab]');
+      tabs.forEach(function (b) {
+        b.addEventListener('click', function () {
+          if (b.getAttribute('aria-pressed') === 'true') return;
+          tabs.forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+          var list = filterList(b.dataset.tab || null);
+          var swap = function () { grid.innerHTML = list.map(card).join(''); grid.classList.remove('is-swapping'); };
+          if (reduce) return swap();
+          grid.classList.add('is-swapping');
+          setTimeout(swap, 230);
+        });
+      });
     }
   };
 
+  /* La parete: otto scarpe sugli scaffali. Tocchi una scarpa, scende dallo
+     scaffale e si avvicina (FLIP con Web Animations: niente librerie). */
+  function wall(hero) {
+    var shelves = $('[data-shelves]', hero);
+    var focus = $('[data-focus]', hero);
+    var stage = $('.focus__stage', focus);
+    var fImg = $('[data-focus-img]', focus);
+    var order = P.map(function (p) { return p.handle; });
+    var cur = null;
+
+    shelves.innerHTML = P.map(function (p, i) {
+      return '<li><button class="spot" type="button" data-spot="' + p.handle + '" aria-label="Guarda da vicino: ' + esc(fullName(p)) + '">' +
+        '<span class="spot__img"><img src="' + img(p.images.side) + '" alt="" width="800" height="1200" decoding="async"' + (i < 6 ? ' fetchpriority="high"' : ' loading="lazy"') + '></span>' +
+        '<span class="spot__shelf" aria-hidden="true"></span>' +
+        '<span class="spot__name" aria-hidden="true">' + esc(p.name) + '</span></button></li>';
+    }).join('');
+
+    function spot(h) { return $('[data-spot="' + h + '"]', shelves); }
+    function rectOf(h) { return $('.spot__img', spot(h)).getBoundingClientRect(); }
+    function fill(p) {
+      fImg.srcset = srcset(p.images.side);
+      fImg.sizes = '(min-width:768px) 460px, 78vw';
+      fImg.src = img(p.images.side, 1600);
+      fImg.alt = fullName(p) + ', di lato';
+      $('[data-focus-name]', focus).textContent = fullName(p);
+      $('[data-focus-mat]', focus).textContent = p.materials;
+      $('[data-focus-price]', focus).textContent = eur(M.price);
+      $('[data-focus-link]', focus).href = 'prodotto.html#' + p.handle;
+    }
+    function flip(from, to, back) {
+      var dx = from.left - to.left, dy = from.top - to.top, s = from.width / to.width;
+      var a = [{ transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + s + ')', borderRadius: '8px' }, { transform: 'none', borderRadius: '16px' }];
+      return anim(stage, back ? a.reverse() : a, { duration: back ? 480 : 760, easing: back ? 'cubic-bezier(0.7, 0, 0.2, 1)' : EASE });
+    }
+    function open(h) {
+      var from = rectOf(h);
+      cur = h;
+      fill(byHandle(h));
+      focus.hidden = false;
+      hero.classList.add('is-focus');
+      spot(h).classList.add('is-away');
+      flip(from, stage.getBoundingClientRect());
+      $$('.focus__info > *', focus).forEach(function (el, i) {
+        anim(el, [{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 520, delay: 300 + i * 70, easing: EASE, fill: 'backwards' });
+      });
+      $('[data-focus-link]', focus).focus({ preventScroll: true });
+    }
+    function close() {
+      if (!cur) return;
+      var h = cur;
+      cur = null;
+      var done = function () {
+        focus.hidden = true;
+        hero.classList.remove('is-focus');
+        spot(h).classList.remove('is-away');
+        spot(h).focus({ preventScroll: true });
+      };
+      var a = flip(rectOf(h), stage.getBoundingClientRect(), true);
+      anim($('.focus__info', focus), [{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' });
+      if (a) a.onfinish = function () { done(); $('.focus__info', focus).getAnimations().forEach(function (x) { x.cancel(); }); };
+      else done();
+    }
+    function step(d) {
+      if (!cur) return;
+      var next = order[(order.indexOf(cur) + d + order.length) % order.length];
+      spot(cur).classList.remove('is-away');
+      spot(next).classList.add('is-away');
+      cur = next;
+      fill(byHandle(next));
+      anim(fImg, [{ opacity: 0, transform: 'translateX(' + (28 * d) + 'px) scale(0.97)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: EASE });
+      anim($('[data-focus-name]', focus), [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 360, easing: EASE });
+    }
+
+    shelves.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-spot]');
+      if (b && !cur) open(b.dataset.spot);
+    });
+    $('[data-focus-close]', focus).addEventListener('click', close);
+    $('[data-focus-prev]', focus).addEventListener('click', function () { step(-1); });
+    $('[data-focus-next]', focus).addEventListener('click', function () { step(1); });
+    $('[data-focus-link]', focus).addEventListener('click', function () { fImg.style.viewTransitionName = 'shoe'; });
+    document.addEventListener('keydown', function (e) {
+      if (!cur) return;
+      if (e.key === 'Escape' && !e.crHandled) close();
+      if (e.key === 'ArrowRight') step(1);
+      if (e.key === 'ArrowLeft') step(-1);
+    });
+    /* scorri col dito sulla foto per cambiare colore */
+    var x0 = null;
+    stage.addEventListener('pointerdown', function (e) { x0 = e.clientX; });
+    stage.addEventListener('pointerup', function (e) {
+      if (x0 === null) return;
+      var dx = e.clientX - x0;
+      x0 = null;
+      if (Math.abs(dx) > 40) step(dx < 0 ? 1 : -1);
+    });
+  }
+
   pages.shop = function () {
-    var t = ['chiari', 'scuri', 'denim'].indexOf(tone) > -1 ? tone : null;
-    var list = t ? P.filter(function (p) { return p.tone === t; }) : P;
+    var t = TONES[tone] ? tone : null;
+    var list = filterList(t);
     $('[data-grid="shop"]').innerHTML = list.map(card).join('');
     $('[data-count]').textContent = list.length + (list.length === 1 ? ' colorazione' : ' colorazioni');
-    $('[data-shop-title]').textContent = t ? { chiari: 'Colori chiari', scuri: 'Colori scuri', denim: 'Denim' }[t] : 'Tutti i colori';
+    $('[data-shop-title]').textContent = t ? TONES[t] : 'Tutti i colori';
     $$('[data-pill]').forEach(function (a) {
-      if ((a.dataset.pill || null) === (t || '')) a.setAttribute('aria-current', 'page');
-      else if (!t && a.dataset.pill === '') a.setAttribute('aria-current', 'page');
+      if ((a.dataset.pill || null) === t) a.setAttribute('aria-current', 'page');
+      else a.removeAttribute('aria-current');
     });
   };
 
   pages.product = function () {
     var p = byHandle(param('c'));
-    document.title = M.name + ' ' + p.name + ' · CREEVE';
-    var root = $('[data-pdp]');
-    root.style.setProperty('--box', boxVar(p));
+    document.title = fullName(p) + ' · CREEVE';
     var shots = [p.images.side, p.images.pair, p.images.back34, p.images.back].concat(p.images.extra);
     var alts = ['di lato', 'il paio di tre quarti', 'di tre quarti da dietro', 'da dietro, con i tre rombi', 'il paio', 'il paio'];
     $('[data-gallery]').innerHTML = '<div class="gallery__track" data-track>' + shots.map(function (s, i) {
-      return '<figure class="gallery__item">' + picture(s, M.name + ' ' + p.name + ' ' + (alts[i] || ''), '(min-width:1100px) 32vw, 100vw', i === 0 ? 'is-first' : '', i === 0) + '</figure>';
-    }).join('') + '</div><div class="gallery__dots" role="tablist" aria-label="Foto">' + shots.map(function (s, i) {
-      return '<button type="button" data-dot="' + i + '" aria-label="Foto ' + (i + 1) + '"' + (i === 0 ? ' aria-current="true"' : '') + '></button>';
+      return '<figure class="gallery__item">' + picture(s, fullName(p) + ' ' + (alts[i] || ''), '(min-width:1100px) 32vw, 100vw', '', i === 0) + '</figure>';
+    }).join('') + '</div><div class="thumbs" aria-label="Scegli la foto">' + shots.map(function (s, i) {
+      return '<button type="button" data-thumb="' + i + '" aria-label="Foto ' + (i + 1) + '"' + (i === 0 ? ' aria-current="true"' : '') + '><img src="' + img(s) + '" alt="" width="800" height="1200" loading="lazy"></button>';
     }).join('') + '</div>';
-    var first = $('.gallery__item img');
-    first.style.viewTransitionName = 'shoe';
+    $('.gallery__item img').style.viewTransitionName = 'shoe';
 
-    $('[data-pdp-title]').textContent = M.name + ' ' + p.name;
+    $('[data-pdp-title]').textContent = fullName(p);
     $('[data-pdp-price]').textContent = eur(M.price);
-    $('[data-pdp-mat]').textContent = 'Nome colore, materiali e prezzo di esempio: da confermare col cliente.';
     $('[data-pdp-note]').textContent = p.note;
-    $('[data-pdp-label]').innerHTML = label(p);
-    $('[data-pdp-colors]').innerHTML = wallHTML(p.handle, true);
     $('[data-pdp-colorname]').textContent = p.name;
+    $('[data-pdp-colors]').innerHTML = P.map(function (q) {
+      return '<li><a href="prodotto.html#' + q.handle + '"' + (q.handle === p.handle ? ' aria-current="true"' : '') + ' aria-label="' + esc(q.name) + '">' +
+        '<img src="' + img(q.images.side) + '" alt="" width="800" height="1200" loading="lazy"></a></li>';
+    }).join('');
     $('[data-pdp-sizes]').innerHTML = sizesHTML(p);
     $('[data-pdp-materials]').textContent = p.materials + '. Suola alta con battistrada dentellato, lacci piatti oversize, tre rombi sul tallone. Composizione esatta da confermare.';
     var buy = $('[data-buy]');
-    bindSizes(buy, function (s) { $('[data-label-size]').textContent = s; });
+    bindSizes(buy);
     $$('[data-add]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         if (!tryAdd(buy, p.handle, btn) && btn.closest('.sticky-buy')) {
@@ -429,18 +504,20 @@
         }
       });
     });
-    $('[data-sticky-name]').textContent = p.name + ' · ' + eur(M.price);
+    $('[data-sticky-name]').textContent = p.name + ', ' + eur(M.price);
     $('[data-others]').innerHTML = P.filter(function (q) { return q.handle !== p.handle; }).slice(0, 4).map(card).join('');
 
-    /* indicatore a rombi della galleria */
     var track = $('[data-track]');
-    var dots = $$('[data-dot]');
+    var thumbs = $$('[data-thumb]');
+    thumbs.forEach(function (b) {
+      b.addEventListener('click', function () { track.children[Number(b.dataset.thumb)].scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'nearest', inline: 'center' }); });
+    });
     if ('IntersectionObserver' in window) {
       var io = new IntersectionObserver(function (en) {
         en.forEach(function (x) {
           if (x.isIntersecting && x.intersectionRatio > 0.6) {
             var i = Array.prototype.indexOf.call(track.children, x.target);
-            dots.forEach(function (d, j) { d.setAttribute('aria-current', String(i === j)); });
+            thumbs.forEach(function (d, j) { d.setAttribute('aria-current', String(i === j)); });
           }
         });
       }, { root: track, threshold: [0.6] });
@@ -458,9 +535,6 @@
       window.addEventListener('load', size);
       new IntersectionObserver(function (en) { sticky.classList.toggle('is-on', !en[0].isIntersecting); }).observe(sentinel);
     }
-    dots.forEach(function (d) {
-      d.addEventListener('click', function () { track.children[Number(d.dataset.dot)].scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'nearest', inline: 'center' }); });
-    });
   };
 
   pages.marchio = function () {};
@@ -473,6 +547,6 @@
   /* stesso file, hash diverso (es. prodotto.html#cielo -> #notte): ricarica la vista */
   if (page === 'product' || page === 'shop') window.addEventListener('hashchange', function () { location.reload(); });
 
-  window.CR = { img: img, srcset: srcset, eur: eur, byHandle: byHandle, card: card, cart: cart, openDrawer: openDrawer, reduce: reduce, label: label };
+  window.CR = { img: img, srcset: srcset, eur: eur, byHandle: byHandle, card: card, cart: cart, openDrawer: openDrawer, reduce: reduce };
   document.dispatchEvent(new CustomEvent('cr:ready'));
 })();
