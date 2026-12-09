@@ -16,16 +16,17 @@
   <div id="chrome-top"></div>
 
   <main id="main">
-    <!-- Horizon: cr-wall (sezione su misura: parete blu con scaffali di vetro; tocchi una scarpa e si avvicina) -->
+    <!-- Horizon: cr-wall (sezione su misura: parete blu con scaffali di legno e scarpe scontornate; tocchi una scarpa e la "camera" si avvicina) -->
     <section class="hero" data-hero aria-labelledby="hero-title">
       <div class="hero__head wrap">
         <h1 class="wordmark" id="hero-title">CREEVE.<span class="sr-only"> La sneaker CREEVE 01 in otto colori</span></h1>
         <p class="hero__sub">La CREEVE 01 in otto colori. Tocca una scarpa per guardarla da vicino.</p>
       </div>
       <div class="hero__body">
-        <ul class="shelves" data-shelves aria-label="La parete: otto colori"></ul>
+        <div class="wall" data-wall>
+          <ul class="shelves" data-shelves aria-label="La parete: otto colori"></ul>
+        </div>
         <div class="focus" data-focus role="region" aria-label="Scarpa selezionata" hidden>
-          <figure class="focus__stage"><img data-focus-img src="assets/img/cielo-side-800.webp" alt="" width="1600" height="2400"></figure>
           <div class="focus__info">
             <p class="focus__name" data-focus-name>CREEVE 01</p>
             <p class="focus__mat" data-focus-mat></p>
@@ -51,6 +52,28 @@
         <button class="tab" type="button" data-tab="denim" aria-pressed="false">Denim</button>
       </div>
       <div class="grid" data-grid="all" data-reveal-group aria-live="polite"></div>
+    </section>
+
+    <!-- Horizon: image-with-text x2 (foto editoriale a tutta altezza: la prima resta ferma e la seconda le scorre sopra, come EME; su Shopify: due sezioni image-with-text con CSS sticky del brand) -->
+    <section class="edit" aria-label="Editoriale">
+      <article class="edit__panel">
+        <figure class="edit__media"><img src="assets/img/editoriale-7125-800.webp" srcset="assets/img/editoriale-7125-800.webp 800w, assets/img/editoriale-7125-1600.webp 1600w" sizes="(min-width:768px) 50vw, 100vw" alt="Una gamba alzata in controluce, la sneaker tenuta per la punta" loading="lazy" width="1000" height="1500"></figure>
+        <div class="edit__text">
+          <h2 class="edit__title" data-split>Alza il passo.</h2>
+          <p>La suola alta dentellata si riconosce da lontano. Il colore lo scegli tu, fra otto.</p>
+          <a class="glass-btn" href="shop.html">Vedi tutti i colori</a>
+        </div>
+        <span class="sample-tag edit__tag">foto di riferimento</span>
+      </article>
+      <article class="edit__panel edit__panel--flip">
+        <figure class="edit__media"><img src="assets/img/editoriale-7126-800.webp" srcset="assets/img/editoriale-7126-800.webp 800w, assets/img/editoriale-7126-1600.webp 1600w" sizes="(min-width:768px) 50vw, 100vw" alt="Gambe in movimento, calzino bianco e sneaker scura su fondo grigio" loading="lazy" width="1199" height="1799"></figure>
+        <div class="edit__text">
+          <h2 class="edit__title" data-split>Si porta con tutto.</h2>
+          <p>Denim, camoscio, pelle: c'è un colore per ogni giorno della settimana.</p>
+          <a class="glass-btn" href="shop.html#denim">Scegli il tuo colore</a>
+        </div>
+        <span class="sample-tag edit__tag">foto di riferimento</span>
+      </article>
     </section>
 
     <!-- Horizon: collection-links (due banner a tutta larghezza con pulsante di vetro) -->

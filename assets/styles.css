@@ -64,7 +64,7 @@
 ::view-transition-group(shoe) { animation-duration: 0.55s; animation-timing-function: var(--ease-out); }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; scroll-padding-top: var(--head-space); scrollbar-color: #B9BBC2 var(--cr-page); }
+html { scrollbar-gutter: stable; -webkit-text-size-adjust: 100%; scroll-padding-top: var(--head-space); scrollbar-color: #B9BBC2 var(--cr-page); }
 body {
   margin: 0;
   background: var(--cr-page);
@@ -133,8 +133,10 @@ main.page { padding-top: var(--head-space); }
   border-radius: var(--r-lg); overflow: hidden;
   background: rgba(250, 250, 250, 0.72); backdrop-filter: blur(18px) saturate(160%); -webkit-backdrop-filter: blur(18px) saturate(160%);
   border: 1px solid rgba(255, 255, 255, 0.55); box-shadow: 0 8px 30px -18px rgba(17, 20, 27, 0.35);
-  transition: background-color 0.3s;
+  transition: background-color 0.3s, transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
 }
+/* come EME: scendendo si toglie di mezzo, risalendo torna */
+.header.is-hidden { transform: translateY(calc(-100% - var(--head-top) - 8px)); }
 .header.is-scrolled { background: rgba(250, 250, 250, 0.9); }
 .ticker { height: 30px; overflow: hidden; border-bottom: 1px solid rgba(17, 20, 27, 0.07); display: flex; align-items: center; }
 .ticker__track { display: flex; flex: none; white-space: nowrap; animation: ticker 32s linear infinite; }
@@ -164,47 +166,92 @@ main.page { padding-top: var(--head-space); }
   position: relative; color: var(--cr-on-blue); overflow: hidden;
   background: radial-gradient(130% 55% at 50% 0%, #3E7EEC 0%, rgba(62, 126, 236, 0) 70%), var(--cr-blue);
   padding: calc(var(--head-space) + 4px) 0 28px;
-  min-height: min(100svh, 940px);
+  min-height: 100svh;
   display: grid; align-content: start; gap: 18px;
 }
 .hero__head { display: grid; gap: 10px; justify-items: center; text-align: center; }
 .hero .wordmark { font-size: clamp(3.6rem, 19vw, 8rem); color: var(--cr-silver); text-shadow: 0 1px 0 rgba(255, 255, 255, 0.25), 0 -1px 0 rgba(13, 45, 110, 0.35); padding-left: 0.06em; }
 .hero__sub { margin: 0; font-size: 0.9375rem; max-width: 34ch; }
-.hero__body { display: grid; }
-.hero__body > * { grid-area: 1 / 1; }
+.hero__body { position: relative; }
 
-.shelves { display: flex; flex-wrap: wrap; justify-content: center; gap: 26px 12px; width: 100%; max-width: 880px; margin: 0 auto; padding: 0 var(--pad); list-style: none; transition: opacity 0.45s var(--ease-out), filter 0.45s var(--ease-out); }
-.shelves > li { flex: 0 0 calc((100% - 24px) / 3); max-width: 200px; position: relative; }
-/* il ripiano di vetro: ogni scarpa ha il suo tratto, i tratti si toccano e fanno lo scaffale */
+/* La parete: scarpe scontornate su ripiani di legno, sul blu della scatola.
+   Due scarpe per fila su telefono, quattro da 768px; ogni fila ha la sua asse. */
+.wall { position: relative; }
+.shelves {
+  --cols: 2; --gap: 14px; --shelf-h: 15px;
+  display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 46px var(--gap);
+  width: 100%; max-width: 1040px; margin: 0 auto; padding: 10px var(--pad) 0; list-style: none;
+  position: relative; transform-origin: 0 0;
+}
+.shelves > li { position: relative; }
+
+.spot { position: relative; display: grid; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; text-align: center; color: inherit; -webkit-tap-highlight-color: transparent; }
+.spot:focus-visible { outline: none; }
+.spot:focus-visible .spot__name { outline: 2px solid var(--cr-on-blue); outline-offset: 4px; border-radius: 4px; }
+
+/* luce calda dall'alto: un ovale morbido che si posa sul ripiano della scarpa che guardi */
+.spot__light {
+  position: absolute; left: -14%; right: -14%; height: 230%; z-index: 0; pointer-events: none;
+  bottom: calc(var(--shelf-h) + 11px + 1.0625rem);
+  background: radial-gradient(50% 100% at 50% 100%, rgba(255, 238, 212, 0.46), rgba(255, 228, 192, 0.2) 48%, rgba(255, 228, 192, 0) 100%);
+  opacity: 0; transition: opacity 0.9s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.spot:hover .spot__light, .spot:focus-visible .spot__light, .spot.is-lit .spot__light, .spot.is-current .spot__light { opacity: 1; }
+
+.spot__img { position: relative; z-index: 3; display: block; aspect-ratio: 2.15; margin: 0 7% -3px; transition: transform 0.6s var(--ease-out); }
+.spot__img img { width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; filter: drop-shadow(0 6px 5px rgba(36, 20, 4, 0.28)); }
+/* ombra di contatto della suola sul ripiano */
+.spot__img::after { content: ""; position: absolute; left: 6%; right: 6%; bottom: -2px; height: 9px; z-index: -1; border-radius: 50%; background: rgba(40, 22, 6, 0.42); filter: blur(4px); }
+.spot:hover .spot__img { transform: translateY(-3px); }
+
+/* il ripiano di legno: un'asse sola per fila. La disegna la prima scarpa
+   della fila, larga quanto tutta la fila; le altre tengono solo lo spazio. */
 .spot__shelf {
-  display: block; height: 9px; margin: 0 -6px; position: relative; z-index: 0;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.8), rgba(214, 230, 255, 0.3) 45%, rgba(255, 255, 255, 0.12));
-  border-top: 1px solid rgba(255, 255, 255, 0.95);
-  box-shadow: 0 12px 16px -8px rgba(8, 30, 84, 0.55);
+  --wood: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1600' height='60' preserveAspectRatio='none'%3E%3Cfilter id='w' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0018 0.26' numOctaves='4' seed='11'/%3E%3CfeColorMatrix values='0.62 0 0 0 0.33 0.44 0 0 0 0.19 0.26 0 0 0 0.09 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23w)'/%3E%3C/svg%3E");
+  position: relative; z-index: 1; display: block; height: var(--shelf-h);
+  width: calc(var(--cols) * (100% + var(--gap))); margin-left: calc(var(--gap) / -2);
+  background: linear-gradient(180deg, rgba(255, 240, 220, 0.1), rgba(40, 16, 0, 0) 40%, rgba(40, 16, 0, 0.28)), var(--wood);
+  background-size: 100% 100%;
+  box-shadow: 0 18px 20px -12px rgba(6, 24, 70, 0.66), 0 3px 4px -1px rgba(6, 24, 70, 0.4);
+  border-radius: 1px;
   transform-origin: 0 50%; transform: scaleX(var(--shelf, 1));
 }
-.spot { position: relative; display: grid; gap: 0; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; text-align: center; color: inherit; -webkit-tap-highlight-color: transparent; }
-.spot__img { position: relative; z-index: 1; display: block; aspect-ratio: 1; border-radius: var(--r); overflow: hidden; background: var(--cr-card); box-shadow: 0 14px 18px -12px rgba(8, 30, 84, 0.6); transition: transform 0.35s var(--ease-out); }
-.spot__img img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 58%; }
-.spot__name { margin-top: 9px; font-size: 0.6875rem; font-weight: 650; text-transform: uppercase; letter-spacing: 0.06em; }
-.spot:hover .spot__img { transform: translateY(-4px); }
-.spot.is-away .spot__img { visibility: hidden; }
-.hero.is-focus .shelves { opacity: 0.16; filter: blur(3px); pointer-events: none; }
+.shelves > li:not(:nth-child(2n+1)) .spot__shelf { visibility: hidden; }
+/* il piano visto appena dall'alto, più chiaro, con il filo di luce sul bordo */
+.spot__shelf::before {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 5px;
+  background: linear-gradient(180deg, rgba(255, 236, 210, 0.22), rgba(255, 236, 210, 0.42)), var(--wood);
+  background-size: 100% 100%; background-position: 0 30%;
+  border-bottom: 1px solid rgba(255, 228, 190, 0.6);
+}
+.spot__name { position: relative; z-index: 1; margin-top: 11px; font-size: 0.6875rem; font-weight: 650; text-transform: uppercase; letter-spacing: 0.08em; transition: opacity 0.4s; }
 
-/* vetrina aperta: la scarpa scende dallo scaffale e si avvicina */
-.focus { display: grid; justify-items: center; align-content: start; gap: 16px; padding: 0 var(--pad); z-index: 2; }
+/* la "camera" si avvicina: la parete si ingrandisce sulla scarpa scelta */
+.hero.is-focus .shelves { pointer-events: none; }
+.hero.is-focus .spot__name { opacity: 0; }
+.spot.is-dim .spot__img { opacity: 0.35; filter: blur(2px); transition: opacity 0.6s, filter 0.6s, transform 0.6s var(--ease-out); }
+.hero.is-focus .hero__head { opacity: 0; transition: opacity 0.35s; }
+
+/* scheda della scarpa scelta: in basso, sopra la parete */
+.focus {
+  position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: calc(var(--z-header) + 1);
+  display: grid; gap: 4px; justify-items: center; text-align: center;
+  padding: 18px 16px 10px; border-radius: var(--r-lg);
+  background: rgba(20, 58, 140, 0.55); backdrop-filter: blur(16px) saturate(140%); -webkit-backdrop-filter: blur(16px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.18); box-shadow: 0 18px 40px -18px rgba(4, 16, 48, 0.7);
+  color: var(--cr-on-blue);
+}
 .focus[hidden] { display: none; }
-.focus__stage { margin: 0; width: min(78vw, 420px); aspect-ratio: 1; border-radius: var(--r-lg); overflow: hidden; background: var(--cr-card); box-shadow: 0 30px 50px -24px rgba(8, 30, 84, 0.75); touch-action: pan-y; transform-origin: 0 0; }
-.focus__stage img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 58%; }
-.focus__info { display: grid; gap: 6px; justify-items: center; text-align: center; width: min(100%, 420px); }
+.focus__info { display: grid; gap: 4px; justify-items: center; width: min(100%, 440px); }
 .focus__name { margin: 0; font-size: 1.25rem; font-weight: 620; letter-spacing: -0.01em; }
 .focus__mat { margin: 0; font-size: 0.875rem; }
-.focus__row { display: flex; align-items: center; gap: 10px; margin-top: 8px; width: 100%; }
+.focus__row { display: flex; align-items: center; gap: 10px; margin-top: 10px; width: 100%; }
 .focus__row .btn { flex: 1; }
+.focus__close { display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; color: var(--cr-on-blue); font-weight: 600; font-size: 0.875rem; cursor: pointer; padding: 10px 4px 6px; text-decoration: underline; text-underline-offset: 0.25em; }
+html.is-locked { overflow: hidden; }
 .round-btn { flex: none; width: 50px; height: 50px; display: grid; place-items: center; border-radius: var(--r); border: 1px solid rgba(255, 255, 255, 0.45); background: rgba(255, 255, 255, 0.08); color: var(--cr-on-blue); cursor: pointer; }
 .round-btn:hover { background: rgba(255, 255, 255, 0.18); }
 .round-btn .ph { font-size: 1.2rem; }
-.focus__close { display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; color: var(--cr-on-blue); font-weight: 600; font-size: 0.875rem; cursor: pointer; padding: 8px 4px; text-decoration: underline; text-underline-offset: 0.25em; }
 
 /* ---------- titoli a schede (Tutti / Chiari / Scuri / Denim) ---------- */
 .tabs { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 0 0 18px; }
@@ -241,6 +288,29 @@ main.page { padding-top: var(--head-space); }
 .dots i { width: 11px; height: 11px; border-radius: 50%; background: linear-gradient(135deg, var(--a) 50%, var(--b) 50%); box-shadow: inset 0 0 0 1px rgba(17, 20, 27, 0.18); display: block; }
 .grid.is-swapping { opacity: 0; transform: translateY(8px); }
 .grid { transition: opacity 0.25s, transform 0.35s var(--ease-out); }
+
+/* ---------- editoriale: foto a tutta altezza che si impilano (come EME) ----------
+   Ogni pannello è sticky: il primo resta fermo e il secondo gli scorre sopra.
+   Il pulsante di vetro sta in basso, dove cade il pollice. */
+.edit { timeline-scope: --cover; }
+.edit__panel { position: sticky; top: 0; height: 100svh; min-height: 560px; overflow: hidden; display: grid; background: var(--cr-blue); color: var(--cr-on-blue); }
+.edit__panel + .edit__panel { box-shadow: 0 -24px 48px -24px rgba(6, 16, 40, 0.55); view-timeline: --cover block; }
+.edit__media { grid-area: 1 / 1; margin: 0; position: relative; }
+.edit__media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; }
+.edit__panel--flip .edit__media img { object-position: 50% 62%; }
+/* su telefono il testo sta sulla foto: velo scuro dal basso per leggerlo */
+.edit__media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8, 14, 32, 0) 42%, rgba(8, 14, 32, 0.78) 100%); }
+.edit__text { grid-area: 1 / 1; align-self: end; position: relative; display: grid; gap: 12px; justify-items: start; padding: 0 var(--pad) max(40px, 9svh); color: #fff; }
+.edit__title { font-weight: 660; font-size: clamp(2.6rem, 13vw, 6rem); line-height: 0.92; letter-spacing: -0.04em; margin: 0; }
+.edit__text p { margin: 0 0 6px; max-width: 34ch; }
+.edit__tag { position: absolute; top: calc(var(--head-space) - 8px); right: var(--pad); opacity: 1; color: #fff; background: rgba(8, 14, 32, 0.78); border-color: rgba(255, 255, 255, 0.7); }
+/* mentre il secondo pannello sale, il primo arretra appena */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .edit__panel:first-child .edit__media img { animation: edit-recede linear both; animation-timeline: --cover; animation-range: entry 0% entry 100%; }
+  }
+}
+@keyframes edit-recede { to { transform: scale(1.06); filter: brightness(0.62); } }
 
 /* ---------- banner a tutta larghezza ---------- */
 .banners { display: grid; }
@@ -429,6 +499,18 @@ details.acc .acc__body p { margin: 0 0 8px; }
   .banners { grid-template-columns: 1fr 1fr; }
   .banner { aspect-ratio: 3 / 4; }
   .spin__inner { grid-template-columns: 1.05fr 1fr; gap: 48px; align-items: center; }
+  .edit__panel { grid-template-columns: 1fr 1fr; }
+  .edit__media { grid-area: 1 / 1; }
+  .edit__media::after { display: none; }
+  .edit__text { grid-area: 1 / 2; align-self: center; padding: var(--head-space) clamp(24px, 5vw, 80px) 40px; color: var(--cr-on-blue); }
+  .edit__panel--flip { background: var(--cr-page); color: var(--cr-ink); }
+  .edit__panel--flip .edit__media { grid-area: 1 / 2; }
+  .edit__panel--flip .edit__text { grid-area: 1 / 1; color: var(--cr-ink); }
+  .edit__panel--flip .edit__title { color: var(--cr-blue); }
+  .edit__text .glass-btn { background: var(--cr-on-blue); color: var(--cr-blue-deep); border-color: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: 0 10px 24px -14px rgba(6, 24, 70, 0.6); }
+  .edit__text .glass-btn:hover { background: #fff; }
+  .edit__panel--flip .edit__text .glass-btn { background: var(--cr-blue); color: var(--cr-on-blue); }
+  .edit__panel--flip .edit__text .glass-btn:hover { background: var(--cr-blue-deep); }
   .footer__cols { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
   .footer details { background: none; }
   .footer summary { padding-inline: 0; cursor: default; }
@@ -441,12 +523,12 @@ details.acc .acc__body p { margin: 0 0 8px; }
   .blue-band { padding: 48px 40px; }
   .drawer--sheet { left: auto; right: 0; top: 0; max-height: none; width: min(420px, 100%); border-radius: 0; transform: translateX(102%); }
   .sticky-buy { display: none; }
-  .shelves > li { flex-basis: calc((100% - 72px) / 4); max-width: none; }
-  .shelves { gap: 34px 24px; }
-  .spot__shelf { margin-inline: -12px; }
-  .focus { grid-template-columns: auto minmax(0, 360px); align-items: center; justify-content: center; column-gap: 40px; }
-  .focus__info { justify-items: start; text-align: left; }
-  .focus__stage { width: min(46vw, 460px); }
+  .shelves { --cols: 4; --gap: 32px; row-gap: clamp(64px, 9svh, 110px); max-width: 1180px; }
+  .hero { align-content: center; padding-bottom: 56px; }
+  .shelves > li:not(:nth-child(2n+1)) .spot__shelf { visibility: visible; }
+  .shelves > li:not(:nth-child(4n+1)) .spot__shelf { visibility: hidden; }
+  .shelves { --shelf-h: 18px; }
+  .focus { left: 50%; right: auto; bottom: 24px; width: min(520px, calc(100% - 32px)); translate: -50% 0; padding: 20px 22px 12px; }
 }
 
 /* ---------- desktop ---------- */

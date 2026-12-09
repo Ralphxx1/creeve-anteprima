@@ -2,8 +2,9 @@
    Regole: il contenuto è visibile senza questo file; niente blocca l'acquisto;
    con prefers-reduced-motion non parte nulla.
    Ogni animazione ha un motivo:
-   - parete: gli scaffali si accendono e le scarpe si posano (racconta che sono da toccare)
-   - la scarpa che scende dallo scaffale sta in app.js (Web Animations, va anche senza GSAP)
+   - parete: i ripiani di legno crescono e le scarpe si posano (racconta che sono da toccare)
+   - la camera che si avvicina alla scarpa sta in app.js (Web Animations, va anche senza GSAP)
+   - editoriale: la foto resta ferma e la successiva le scorre sopra (come EME, solo CSS sticky)
    - titoli e foto: entrano mentre arrivano in vista (gerarchia di lettura)
    - gira la scarpa: 4 lati guidati dallo scroll (racconto del prodotto)
    - carrello e taglie: conferma e errore (feedback) */
@@ -46,8 +47,9 @@
     $$('.shelves > li', hero).forEach(function (li, i) {
       tl.fromTo(li, { '--shelf': 0 }, { '--shelf': 1, duration: 0.9, ease: 'power3.out', clearProps: '--shelf' }, 0.3 + (i % 4) * 0.05);
     });
-    tl.from(spots, { y: -34, opacity: 0, duration: 0.9, stagger: { each: 0.06, from: 'start' }, ease: 'back.out(1.4)', clearProps: 'transform,opacity' }, 0.55)
-      .from($$('.spot__name', hero), { opacity: 0, duration: 0.5, stagger: 0.04 }, 0.9);
+    /* le scarpe si posano sul legno: scendono poco e si fermano, senza rimbalzo */
+    tl.from(spots, { y: -26, opacity: 0, duration: 1.1, stagger: { each: 0.07, from: 'start' }, ease: 'expo.out', clearProps: 'transform,opacity' }, 0.55)
+      .fromTo($$('.spot__name', hero), { opacity: 0 }, { opacity: 1, duration: 0.5, stagger: 0.04, clearProps: 'opacity' }, 0.9);
   } else {
     var h1 = $('main h1');
     if (h1 && !h1.closest('[data-pdp]')) gsap.from(split(h1), { yPercent: 105, duration: 0.9, stagger: 0.06, ease: EASE, delay: 0.05 });

@@ -328,6 +328,25 @@
     if (header && sentinel && 'IntersectionObserver' in window) {
       new IntersectionObserver(function (en) { header.classList.toggle('is-scrolled', !en[0].isIntersecting); }).observe(sentinel);
     }
+    /* come EME: scendendo l'header si toglie di mezzo, risalendo torna */
+    if (header && !reduce) {
+      var lastY = window.scrollY, ticking = false;
+      window.addEventListener('scroll', function () {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(function () {
+          ticking = false;
+          var y = window.scrollY;
+          var locked = document.documentElement.classList.contains('is-locked') || $('.drawer.is-open');
+          if (!locked) {
+            if (y > 160 && y > lastY + 6) header.classList.add('is-hidden');
+            else if (y < lastY - 6 || y <= 160) header.classList.remove('is-hidden');
+          }
+          lastY = y;
+        });
+      }, { passive: true });
+      header.addEventListener('focusin', function () { header.classList.remove('is-hidden'); });
+    }
     document.addEventListener('cr:added', function (e) {
       var p = byHandle(e.detail.handle);
       toast(p.name + ', taglia ' + e.detail.size + ': nel carrello.');
@@ -363,77 +382,133 @@
     }
   };
 
-  /* La parete: otto scarpe sugli scaffali. Tocchi una scarpa, scende dallo
-     scaffale e si avvicina (FLIP con Web Animations: niente librerie). */
+  /* La parete: otto scarpe scontornate sui ripiani di legno. Una luce calda
+     segue la scarpa che guardi; tocchi e la "camera" si avvicina a quel
+     ripiano (la parete si ingrandisce, con un filo di mosso), le frecce
+     scorrono lungo la parete fino alla scarpa accanto. Web Animations,
+     niente librerie: funziona anche senza GSAP. */
   function wall(hero) {
+    var box = $('[data-wall]', hero);
     var shelves = $('[data-shelves]', hero);
     var focus = $('[data-focus]', hero);
-    var stage = $('.focus__stage', focus);
-    var fImg = $('[data-focus-img]', focus);
     var order = P.map(function (p) { return p.handle; });
-    var cur = null;
+    var wide = window.matchMedia('(min-width: 768px)');
+    var cur = null, cam = null, busy = null, touched = false;
 
     shelves.innerHTML = P.map(function (p, i) {
+      var c = p.images.cut;
       return '<li><button class="spot" type="button" data-spot="' + p.handle + '" aria-label="Guarda da vicino: ' + esc(fullName(p)) + '">' +
-        '<span class="spot__img"><img src="' + img(p.images.side) + '" alt="" width="800" height="1200" decoding="async"' + (i < 6 ? ' fetchpriority="high"' : ' loading="lazy"') + '></span>' +
+        '<span class="spot__light" aria-hidden="true"></span>' +
+        '<span class="spot__img"><img src="' + img(c, 600) + '" srcset="' + img(c, 600) + ' 600w, ' + img(c, 1200) + ' 1200w" sizes="(min-width:768px) 220px, 44vw" alt="" width="1200" height="560" decoding="async"' + (i < 4 ? ' fetchpriority="high"' : '') + '></span>' +
         '<span class="spot__shelf" aria-hidden="true"></span>' +
         '<span class="spot__name" aria-hidden="true">' + esc(p.name) + '</span></button></li>';
     }).join('');
 
     function spot(h) { return $('[data-spot="' + h + '"]', shelves); }
-    function rectOf(h) { return $('.spot__img', spot(h)).getBoundingClientRect(); }
+    function T(c) { return 'translate(' + c.x.toFixed(1) + 'px,' + c.y.toFixed(1) + 'px) scale(' + c.s.toFixed(4) + ')'; }
+    var ID = { x: 0, y: 0, s: 1 };
+    /* centro della scarpa nelle coordinate della parete (senza trasformazioni) */
+    function centre(h) {
+      var im = $('.spot__img', spot(h)), li = spot(h).parentNode;
+      return { x: li.offsetLeft + im.offsetLeft + im.offsetWidth / 2, y: li.offsetTop + im.offsetTop + im.offsetHeight / 2, w: im.offsetWidth };
+    }
+    /* inquadratura: la scarpa al centro, larga quasi quanto lo schermo */
+    function frame(c, s) {
+      var r = box.getBoundingClientRect();
+      var X = window.innerWidth / 2, Y = window.innerHeight * (wide.matches ? 0.4 : 0.36);
+      return { x: X - r.left - shelves.offsetLeft - c.x * s, y: Y - r.top - shelves.offsetTop - c.y * s, s: s };
+    }
+    function zoomFor(c) { return Math.min(window.innerWidth * 0.86, 620, window.innerHeight * 0.95) / c.w; }
+    function camFor(h) { var c = centre(h); return frame(c, zoomFor(c)); }
+    function move(from, to, opts) {
+      if (busy) { busy.onfinish = null; busy.cancel(); }
+      shelves.style.transform = T(to);
+      var frames = [{ transform: T(from), filter: 'blur(0px)' }, { filter: 'blur(' + (opts.blur || 2.5) + 'px)', offset: 0.45 }, { transform: T(to), filter: 'blur(0px)' }];
+      if (opts.via) frames.splice(1, 1, { transform: T(opts.via), filter: 'blur(' + (opts.blur || 2.5) + 'px)', offset: 0.5 });
+      busy = anim(shelves, frames, { duration: opts.duration, easing: opts.easing });
+      if (busy) busy.onfinish = function () { busy = null; if (opts.done) opts.done(); };
+      else if (opts.done) opts.done();
+    }
+    function light(h) {
+      $$('.spot', shelves).forEach(function (b) {
+        var on = b.dataset.spot === h;
+        b.classList.toggle('is-current', on);
+        b.classList.toggle('is-dim', !!h && !on);
+      });
+    }
     function fill(p) {
-      fImg.srcset = srcset(p.images.side);
-      fImg.sizes = '(min-width:768px) 460px, 78vw';
-      fImg.src = img(p.images.side, 1600);
-      fImg.alt = fullName(p) + ', di lato';
       $('[data-focus-name]', focus).textContent = fullName(p);
       $('[data-focus-mat]', focus).textContent = p.materials;
       $('[data-focus-price]', focus).textContent = eur(M.price);
       $('[data-focus-link]', focus).href = 'prodotto.html#' + p.handle;
+      var im = $('.spot__img img', spot(p.handle));
+      im.sizes = '(min-width:768px) 620px, 86vw'; /* da vicino serve la versione grande */
     }
-    function flip(from, to, back) {
-      var dx = from.left - to.left, dy = from.top - to.top, s = from.width / to.width;
-      var a = [{ transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + s + ')', borderRadius: '8px' }, { transform: 'none', borderRadius: '16px' }];
-      return anim(stage, back ? a.reverse() : a, { duration: back ? 480 : 760, easing: back ? 'cubic-bezier(0.7, 0, 0.2, 1)' : EASE });
+    /* la parete deve coprire tutto lo schermo mentre la camera è vicina */
+    function settleScroll() {
+      var r = hero.getBoundingClientRect();
+      var y = window.scrollY, top = r.top + y, max = r.bottom + y - window.innerHeight;
+      var to = Math.max(top, Math.min(y, max));
+      if (to !== y) window.scrollTo({ top: to, behavior: 'instant' });
+      return to - y;
     }
+    /* shift = di quanto è stata spostata la pagina per far coprire lo schermo
+       alla parete; la parete e il titolo lo compensano, così non si vede il salto */
+    var shift = 0, headAnim = null;
+    var head = $('.hero__head', hero);
     function open(h) {
-      var from = rectOf(h);
+      touched = true;
+      stopIdle();
+      shift = settleScroll();
       cur = h;
       fill(byHandle(h));
-      focus.hidden = false;
+      cam = camFor(h);
+      document.documentElement.classList.add('is-locked');
       hero.classList.add('is-focus');
-      spot(h).classList.add('is-away');
-      flip(from, stage.getBoundingClientRect());
-      $$('.focus__info > *', focus).forEach(function (el, i) {
-        anim(el, [{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 520, delay: 300 + i * 70, easing: EASE, fill: 'backwards' });
-      });
+      light(h);
+      focus.hidden = false;
+      var t = 'translateY(' + shift + 'px)';
+      headAnim = anim(head, [{ transform: t, opacity: 1 }, { transform: t, opacity: 0 }], { duration: 320, fill: 'forwards' });
+      move({ x: 0, y: shift, s: 1 }, cam, { duration: 1050, easing: 'cubic-bezier(0.7, 0, 0.18, 1)', blur: 3 });
+      anim(focus, [{ opacity: 0, transform: 'translateY(22px)' }, { opacity: 1, transform: 'none' }], { duration: 560, delay: 620, easing: EASE, fill: 'backwards' });
       $('[data-focus-link]', focus).focus({ preventScroll: true });
     }
     function close() {
       if (!cur) return;
       var h = cur;
       cur = null;
-      var done = function () {
-        focus.hidden = true;
-        hero.classList.remove('is-focus');
-        spot(h).classList.remove('is-away');
-        spot(h).focus({ preventScroll: true });
-      };
-      var a = flip(rectOf(h), stage.getBoundingClientRect(), true);
-      anim($('.focus__info', focus), [{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' });
-      if (a) a.onfinish = function () { done(); $('.focus__info', focus).getAnimations().forEach(function (x) { x.cancel(); }); };
-      else done();
+      anim(focus, [{ opacity: 1 }, { opacity: 0 }], { duration: 180, fill: 'forwards' });
+      light(null);
+      /* la camera torna indietro fino al punto esatto in cui eri prima di toccare */
+      move(cam, { x: 0, y: shift, s: 1 }, {
+        duration: 760, easing: 'cubic-bezier(0.6, 0, 0.2, 1)', blur: 2,
+        done: function () {
+          if (shift) window.scrollTo({ top: window.scrollY - shift, behavior: 'instant' });
+          shelves.style.transform = '';
+          shift = 0;
+          if (headAnim) { headAnim.cancel(); headAnim = null; }
+          focus.hidden = true;
+          focus.getAnimations().forEach(function (x) { x.cancel(); });
+          document.documentElement.classList.remove('is-locked');
+          hero.classList.remove('is-focus'); /* nomi e titolo riappaiono solo a camera ferma */
+          spot(h).focus({ preventScroll: true });
+        }
+      });
+      cam = null;
     }
     function step(d) {
       if (!cur) return;
       var next = order[(order.indexOf(cur) + d + order.length) % order.length];
-      spot(cur).classList.remove('is-away');
-      spot(next).classList.add('is-away');
+      var a = centre(cur), b = centre(next);
+      var to = camFor(next);
+      /* a metà strada la camera si allontana un po', come chi fa un passo indietro */
+      var via = frame({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, Math.min(to.s, cam.s) * 0.62);
       cur = next;
       fill(byHandle(next));
-      anim(fImg, [{ opacity: 0, transform: 'translateX(' + (28 * d) + 'px) scale(0.97)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: EASE });
-      anim($('[data-focus-name]', focus), [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 360, easing: EASE });
+      light(next);
+      move(cam, to, { via: via, duration: 980, easing: 'cubic-bezier(0.65, 0, 0.35, 1)', blur: 2 });
+      cam = to;
+      anim($('.focus__info', focus), [{ opacity: 0.2, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: EASE });
     }
 
     shelves.addEventListener('click', function (e) {
@@ -443,22 +518,50 @@
     $('[data-focus-close]', focus).addEventListener('click', close);
     $('[data-focus-prev]', focus).addEventListener('click', function () { step(-1); });
     $('[data-focus-next]', focus).addEventListener('click', function () { step(1); });
-    $('[data-focus-link]', focus).addEventListener('click', function () { fImg.style.viewTransitionName = 'shoe'; });
+    $('[data-focus-link]', focus).addEventListener('click', function () {
+      if (cur) $('.spot__img img', spot(cur)).style.viewTransitionName = 'shoe';
+    });
     document.addEventListener('keydown', function (e) {
       if (!cur) return;
       if (e.key === 'Escape' && !e.crHandled) close();
       if (e.key === 'ArrowRight') step(1);
       if (e.key === 'ArrowLeft') step(-1);
     });
-    /* scorri col dito sulla foto per cambiare colore */
+    /* scorri col dito sulla parete per passare alla scarpa accanto */
     var x0 = null;
-    stage.addEventListener('pointerdown', function (e) { x0 = e.clientX; });
-    stage.addEventListener('pointerup', function (e) {
+    hero.addEventListener('pointerdown', function (e) { x0 = cur && !e.target.closest('.focus') ? e.clientX : null; });
+    hero.addEventListener('pointerup', function (e) {
       if (x0 === null) return;
       var dx = e.clientX - x0;
       x0 = null;
       if (Math.abs(dx) > 40) step(dx < 0 ? 1 : -1);
     });
+    hero.addEventListener('touchmove', function (e) { if (cur) e.preventDefault(); }, { passive: false });
+    window.addEventListener('resize', function () {
+      if (!cur) return;
+      shift += settleScroll();
+      cam = camFor(cur);
+      shelves.style.transform = T(cam);
+    });
+
+    /* sul telefono non c'è il passaggio del mouse: la luce gira da sola da
+       una scarpa all'altra finché non ne tocchi una (solo con la parete in vista) */
+    var idle = null, lit = -1;
+    function tick() {
+      lit = (lit + 1) % order.length;
+      $$('.spot', shelves).forEach(function (b, i) { b.classList.toggle('is-lit', i === lit); });
+    }
+    function stopIdle() {
+      if (idle) clearInterval(idle);
+      idle = null;
+      $$('.spot.is-lit', shelves).forEach(function (b) { b.classList.remove('is-lit'); });
+    }
+    if (!reduce && window.matchMedia('(hover: none)').matches && 'IntersectionObserver' in window) {
+      new IntersectionObserver(function (en) {
+        if (en[0].isIntersecting && !touched && !cur && !idle) { tick(); idle = setInterval(tick, 2400); }
+        else if (!en[0].isIntersecting && idle) { clearInterval(idle); idle = null; }
+      }, { threshold: 0.25 }).observe(shelves);
+    }
   }
 
   pages.shop = function () {
