@@ -382,9 +382,9 @@
     }
   };
 
-  /* La parete: otto scarpe scontornate sui ripiani di legno. Una luce calda
-     segue la scarpa che guardi; tocchi e la "camera" si avvicina a quel
-     ripiano (la parete si ingrandisce, con un filo di mosso), le frecce
+  /* La parete: otto scarpe scontornate su mensole di vetro. Una luce
+     segue la scarpa che guardi; tocchi e la "camera" si avvicina a quella
+     mensola (la parete si ingrandisce, con un filo di mosso), le frecce
      scorrono lungo la parete fino alla scarpa accanto. Web Animations,
      niente librerie: funziona anche senza GSAP. */
   function wall(hero) {
@@ -420,14 +420,19 @@
     }
     function zoomFor(c) { return Math.min(window.innerWidth * 0.86, 620, window.innerHeight * 0.95) / c.w; }
     function camFor(h) { var c = centre(h); return frame(c, zoomFor(c)); }
+    /* solo transform, sul compositore: niente filtri sulla parete (costano un
+       ridisegno a ogni fotogramma). will-change solo durante il movimento, poi
+       il browser ridisegna una volta, nitido, alla scala finale. */
     function move(from, to, opts) {
       if (busy) { busy.onfinish = null; busy.cancel(); }
+      shelves.style.willChange = 'transform';
       shelves.style.transform = T(to);
-      var frames = [{ transform: T(from), filter: 'blur(0px)' }, { filter: 'blur(' + (opts.blur || 2.5) + 'px)', offset: 0.45 }, { transform: T(to), filter: 'blur(0px)' }];
-      if (opts.via) frames.splice(1, 1, { transform: T(opts.via), filter: 'blur(' + (opts.blur || 2.5) + 'px)', offset: 0.5 });
+      var frames = [{ transform: T(from) }, { transform: T(to) }];
+      if (opts.via) frames.splice(1, 0, { transform: T(opts.via), offset: 0.5 });
+      var end = function () { busy = null; shelves.style.willChange = ''; if (opts.done) opts.done(); };
       busy = anim(shelves, frames, { duration: opts.duration, easing: opts.easing });
-      if (busy) busy.onfinish = function () { busy = null; if (opts.done) opts.done(); };
-      else if (opts.done) opts.done();
+      if (busy) busy.onfinish = end;
+      else end();
     }
     function light(h) {
       $$('.spot', shelves).forEach(function (b) {
@@ -436,13 +441,34 @@
         b.classList.toggle('is-dim', !!h && !on);
       });
     }
+    /* da vicino serve la versione 1200: la carico prima (al passaggio del
+       mouse o al tocco) e la metto solo quando è già decodificata, così non
+       arriva a metà animazione */
+    var ready = {};
+    function preload(h) {
+      if (ready[h]) return ready[h];
+      var im = new Image();
+      im.src = img(byHandle(h).images.cut, 1200);
+      ready[h] = im.decode ? im.decode().catch(function () {}) : Promise.resolve();
+      return ready[h];
+    }
+    function big(h) {
+      preload(h).then(function () {
+        var im = $('.spot__img img', spot(h));
+        if (im.dataset.big) return;
+        im.dataset.big = '1';
+        im.src = img(byHandle(h).images.cut, 1200);
+        im.removeAttribute('srcset');
+      });
+    }
+    shelves.addEventListener('pointerover', function (e) { var b = e.target.closest('[data-spot]'); if (b) { preload(b.dataset.spot); if (!busy && !cur) shelves.style.willChange = 'transform'; } });
+    shelves.addEventListener('pointerdown', function (e) { var b = e.target.closest('[data-spot]'); if (b) preload(b.dataset.spot); });
     function fill(p) {
       $('[data-focus-name]', focus).textContent = fullName(p);
       $('[data-focus-mat]', focus).textContent = p.materials;
       $('[data-focus-price]', focus).textContent = eur(M.price);
       $('[data-focus-link]', focus).href = 'prodotto.html#' + p.handle;
-      var im = $('.spot__img img', spot(p.handle));
-      im.sizes = '(min-width:768px) 620px, 86vw'; /* da vicino serve la versione grande */
+      big(p.handle);
     }
     /* la parete deve coprire tutto lo schermo mentre la camera è vicina */
     function settleScroll() {
@@ -469,7 +495,7 @@
       focus.hidden = false;
       var t = 'translateY(' + shift + 'px)';
       headAnim = anim(head, [{ transform: t, opacity: 1 }, { transform: t, opacity: 0 }], { duration: 320, fill: 'forwards' });
-      move({ x: 0, y: shift, s: 1 }, cam, { duration: 1050, easing: 'cubic-bezier(0.7, 0, 0.18, 1)', blur: 3 });
+      move({ x: 0, y: shift, s: 1 }, cam, { duration: 1050, easing: 'cubic-bezier(0.7, 0, 0.18, 1)' });
       anim(focus, [{ opacity: 0, transform: 'translateY(22px)' }, { opacity: 1, transform: 'none' }], { duration: 560, delay: 620, easing: EASE, fill: 'backwards' });
       $('[data-focus-link]', focus).focus({ preventScroll: true });
     }
@@ -481,7 +507,7 @@
       light(null);
       /* la camera torna indietro fino al punto esatto in cui eri prima di toccare */
       move(cam, { x: 0, y: shift, s: 1 }, {
-        duration: 760, easing: 'cubic-bezier(0.6, 0, 0.2, 1)', blur: 2,
+        duration: 760, easing: 'cubic-bezier(0.6, 0, 0.2, 1)',
         done: function () {
           if (shift) window.scrollTo({ top: window.scrollY - shift, behavior: 'instant' });
           shelves.style.transform = '';
@@ -506,7 +532,7 @@
       cur = next;
       fill(byHandle(next));
       light(next);
-      move(cam, to, { via: via, duration: 980, easing: 'cubic-bezier(0.65, 0, 0.35, 1)', blur: 2 });
+      move(cam, to, { via: via, duration: 980, easing: 'cubic-bezier(0.65, 0, 0.35, 1)' });
       cam = to;
       anim($('.focus__info', focus), [{ opacity: 0.2, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: EASE });
     }

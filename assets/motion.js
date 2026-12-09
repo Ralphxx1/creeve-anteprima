@@ -2,7 +2,7 @@
    Regole: il contenuto è visibile senza questo file; niente blocca l'acquisto;
    con prefers-reduced-motion non parte nulla.
    Ogni animazione ha un motivo:
-   - parete: i ripiani di legno crescono e le scarpe si posano (racconta che sono da toccare)
+   - parete: le mensole di vetro si allungano e le scarpe si posano (racconta che sono da toccare)
    - la camera che si avvicina alla scarpa sta in app.js (Web Animations, va anche senza GSAP)
    - editoriale: la foto resta ferma e la successiva le scorre sopra (come EME, solo CSS sticky)
    - titoli e foto: entrano mentre arrivano in vista (gerarchia di lettura)
@@ -43,11 +43,11 @@
     var tl = gsap.timeline({ defaults: { ease: EASE } });
     tl.from(letters, { yPercent: 110, duration: 1, stagger: 0.05 }, 0.05)
       .from($('.hero__sub', hero), { opacity: 0, y: 10, duration: 0.7 }, 0.45);
-    /* i ripiani crescono da sinistra: li anima una variabile CSS ereditata */
+    /* le mensole si allungano dal centro: le anima una variabile CSS ereditata */
     $$('.shelves > li', hero).forEach(function (li, i) {
       tl.fromTo(li, { '--shelf': 0 }, { '--shelf': 1, duration: 0.9, ease: 'power3.out', clearProps: '--shelf' }, 0.3 + (i % 4) * 0.05);
     });
-    /* le scarpe si posano sul legno: scendono poco e si fermano, senza rimbalzo */
+    /* le scarpe si posano sul vetro: scendono poco e si fermano, senza rimbalzo */
     tl.from(spots, { y: -26, opacity: 0, duration: 1.1, stagger: { each: 0.07, from: 'start' }, ease: 'expo.out', clearProps: 'transform,opacity' }, 0.55)
       .fromTo($$('.spot__name', hero), { opacity: 0 }, { opacity: 1, duration: 0.5, stagger: 0.04, clearProps: 'opacity' }, 0.9);
   } else {
